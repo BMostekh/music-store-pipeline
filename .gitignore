@@ -1,0 +1,17 @@
+# Python environment
+.venv/
+
+# Local data and databases
+data/
+*.duckdb
+
+# Secrets
+.env
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# macOS
+.DS_Store
