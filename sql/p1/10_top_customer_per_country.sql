@@ -7,8 +7,8 @@ WITH customer_revenue AS (
         c.Country,
         c.FirstName || ' ' || c.LastName AS customer,
         sum(i.Total) AS revenue
-    FROM Customer c
-    JOIN Invoice i ON i.CustomerId = c.CustomerId
+    FROM raw.Customer c
+    JOIN raw.Invoice i ON i.CustomerId = c.CustomerId
     GROUP BY c.CustomerId, c.Country, customer
 ),
 ranked AS (

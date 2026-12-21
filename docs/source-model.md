@@ -1,8 +1,10 @@
 # Source model
 
 The source is the Chinook SQLite database: a digital music store with 11 tables.
-`scripts/load_chinook.sql` copies them unchanged into `data/music.duckdb`, except that
-money columns become `DECIMAL(10,2)`. DuckDB does not keep the primary and foreign keys;
+`scripts/load_chinook.sql` copies the 9 tables the questions use into schema `raw` of
+`data/music.duckdb`, unchanged except that money columns become `DECIMAL(10,2)`.
+Playlist and PlaylistTrack are not loaded; they are listed below only to describe the source.
+DuckDB does not keep the primary and foreign keys;
 the relationships below come from the SQLite schema.
 
 ```mermaid
@@ -29,8 +31,8 @@ erDiagram
 | Track | a track | TrackId | AlbumId → Album (nullable), GenreId → Genre (nullable), MediaTypeId → MediaType | 3,503 |
 | Genre | a genre | GenreId | | 25 |
 | MediaType | a file format | MediaTypeId | | 5 |
-| Playlist | a playlist | PlaylistId | | 18 |
-| PlaylistTrack | a track in a playlist | PlaylistId + TrackId | PlaylistId → Playlist, TrackId → Track | 8,715 |
+| Playlist (not loaded) | a playlist | PlaylistId | | 18 |
+| PlaylistTrack (not loaded) | a track in a playlist | PlaylistId + TrackId | PlaylistId → Playlist, TrackId → Track | 8,715 |
 | Employee | an employee | EmployeeId | ReportsTo → Employee (nullable) | 8 |
 | Customer | a customer | CustomerId | SupportRepId → Employee (nullable) | 59 |
 | Invoice | an invoice | InvoiceId | CustomerId → Customer | 412 |
