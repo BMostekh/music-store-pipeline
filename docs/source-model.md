@@ -4,6 +4,8 @@ The source is the Chinook SQLite database, release 1.4.5: a digital music store 
 `scripts/load_chinook.sql` copies the 9 tables the questions use into schema `raw` of
 `data/music.duckdb`, unchanged except that money columns become `DECIMAL(10,2)`.
 Playlist and PlaylistTrack are not loaded; they are listed below only to describe the source.
+Every raw table also has the technical columns `_source`, `_loaded_at`, `_file_name`, `_file_hash`
+and `_run_id` (see `docs/naming.md`); they are left out of the diagram.
 DuckDB does not keep the primary and foreign keys;
 the relationships below come from the SQLite schema.
 
