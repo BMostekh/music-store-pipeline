@@ -8,12 +8,12 @@ and answers questions about it in SQL.
 You need the [DuckDB CLI](https://duckdb.org/docs/installation/). Run everything from the
 repository root.
 
-1. Download the Chinook source into `data/`, which is not in the repository:
+1. Download Chinook release 1.4.5 into `data/`, which is not in the repository. Use this release:
+   newer ones date the invoices 2021 to 2025, which do not match the 2008 to 2013 exchange rates.
 
    ```
-   mkdir -p data
-   curl -L -o data/chinook.zip https://github.com/lerocha/chinook-database/archive/refs/heads/master.zip
-   unzip -q data/chinook.zip -d data
+   mkdir -p data/chinook-1.4.5
+   curl -L -o data/chinook-1.4.5/Chinook_Sqlite.sqlite https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_Sqlite.sqlite
    ```
 
 2. Build `data/music.duckdb`. You can run this again at any time:

@@ -5,7 +5,7 @@
 
 INSTALL sqlite;
 LOAD sqlite;
-ATTACH 'data/chinook-database-master/ChinookDatabase/DataSources/Chinook_Sqlite.sqlite'
+ATTACH 'data/chinook-1.4.5/Chinook_Sqlite.sqlite'
     AS src (TYPE sqlite, READ_ONLY);
 
 CREATE SCHEMA IF NOT EXISTS raw;

@@ -1,6 +1,6 @@
 # Source model
 
-The source is the Chinook SQLite database: a digital music store with 11 tables.
+The source is the Chinook SQLite database, release 1.4.5: a digital music store with 11 tables.
 `scripts/load_chinook.sql` copies the 9 tables the questions use into schema `raw` of
 `data/music.duckdb`, unchanged except that money columns become `DECIMAL(10,2)`.
 Playlist and PlaylistTrack are not loaded; they are listed below only to describe the source.
@@ -46,5 +46,5 @@ erDiagram
 - **Fan-out.** Joining Invoice to InvoiceLine repeats each invoice once per line, so
   `sum(Invoice.Total)` after that join gives 20,848.62.
 - **Two prices.** `InvoiceLine.UnitPrice` is the price charged. `Track.UnitPrice` is the list price.
-- **Invoice dates run from 2021-01-01 to 2025-12-22.** Older Chinook releases contain the same
-  invoices dated 2009 to 2013.
+- **Invoice dates run from 2009-01-01 to 2013-12-22** (release 1.4.5). Newer Chinook releases
+  contain the same invoices dated 2021 to 2025, which would not line up with the 2008 to 2013 rates.
