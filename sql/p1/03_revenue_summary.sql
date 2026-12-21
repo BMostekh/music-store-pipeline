@@ -3,4 +3,4 @@ SELECT
     sum(Total) AS total_revenue,
     count(*) AS invoices,
     round(avg(Total), 2) AS avg_invoice
-FROM Invoice;
+FROM raw.Invoice;

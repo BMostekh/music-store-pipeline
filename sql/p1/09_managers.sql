@@ -4,6 +4,6 @@ SELECT
     e.FirstName || ' ' || e.LastName AS employee,
     e.Title AS title,
     m.FirstName || ' ' || m.LastName AS manager
-FROM Employee e
-LEFT JOIN Employee m ON m.EmployeeId = e.ReportsTo
+FROM raw.Employee e
+LEFT JOIN raw.Employee m ON m.EmployeeId = e.ReportsTo
 ORDER BY e.EmployeeId;

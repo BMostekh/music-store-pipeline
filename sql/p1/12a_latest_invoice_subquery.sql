@@ -6,7 +6,7 @@ WITH numbered AS (
         row_number() OVER (
             PARTITION BY CustomerId ORDER BY InvoiceDate DESC, InvoiceId DESC
         ) AS rn
-    FROM Invoice
+    FROM raw.Invoice
 )
 SELECT CustomerId, InvoiceId, InvoiceDate, Total
 FROM numbered

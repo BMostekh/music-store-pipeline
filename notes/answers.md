@@ -20,8 +20,6 @@ This Chinook release dates invoices 2021 to 2025. Older releases have the same i
 | Invoice | 412 |
 | InvoiceLine | 2240 |
 | MediaType | 5 |
-| Playlist | 18 |
-| PlaylistTrack | 8715 |
 | Track | 3503 |
 
 ### 2. Countries with the most customers
@@ -267,3 +265,84 @@ The last running total equals the total revenue in question 3.
 | 57 | 314 | 2024-10-14 | 0.99 |
 | 58 | 412 | 2025-12-22 | 1.99 |
 | 59 | 284 | 2024-05-30 | 8.91 |
+
+## Project 1 extras
+
+### Question 5 with EXPLAIN ANALYZE
+
+Join order, which differs from the order written in the query:
+
+1. InvoiceLine joins Track: 2,240 rows.
+2. DuckDB sums those rows per album before joining further: 2,240 rows become 304.
+3. Separately, Album joins Artist: 347 rows.
+4. The two results join on AlbumId: 304 rows.
+5. A final group by artist gives 165 rows, and Top N keeps 5.
+
+The most expensive step depends on the number of threads. Median share of the total step time
+over 300 runs:
+
+| Step | 14 threads (default) | 1 thread |
+| --- | --- | --- |
+| Final group by artist | 31% | 13% |
+| Top N | 20% | 2% |
+| Join InvoiceLine to Track | 16% | 28% |
+
+With one thread, the most expensive step is the InvoiceLine to Track join, which handles the most
+rows. With 14 threads it is the final group by, although it reads only 304 rows. The likely reason
+is the cost of coordinating threads on so little data. The whole query takes a few milliseconds,
+so single runs vary and none of this needs tuning.
+
+The text plan shows 0µs for every step here; `EXPLAIN (ANALYZE, FORMAT json)` has the real timings.
+
+### 13. Months where revenue fell
+
+13 of the 59 months that have a month before them.
+
+| invoice_month | revenue | previous_revenue | change |
+| --- | --- | --- | --- |
+| 2022-02-01 | 46.62 | 52.62 | -6.00 |
+| 2022-03-01 | 44.62 | 46.62 | -2.00 |
+| 2022-04-01 | 37.62 | 44.62 | -7.00 |
+| 2022-09-01 | 36.63 | 37.62 | -0.99 |
+| 2023-05-01 | 42.62 | 51.62 | -9.00 |
+| 2023-07-01 | 37.62 | 50.62 | -13.00 |
+| 2023-11-01 | 23.76 | 37.62 | -13.86 |
+| 2024-09-01 | 46.71 | 47.62 | -0.91 |
+| 2024-10-01 | 42.62 | 46.71 | -4.09 |
+| 2024-11-01 | 37.62 | 42.62 | -5.00 |
+| 2025-02-01 | 27.72 | 37.62 | -9.90 |
+| 2025-04-01 | 33.66 | 37.62 | -3.96 |
+| 2025-12-01 | 38.62 | 49.62 | -11.00 |
+
+### 14. Best-selling track per genre
+
+No track sold more than 2 units, so ties are the norm. The query shows the tied track with the
+lowest TrackId, and `tied_tracks` says how many share first place. Only genres with 1 there have a
+clear winner. Opera has no sales.
+
+| genre | track | units | tied_tracks |
+| --- | --- | --- | --- |
+| Alternative | Say Hello 2 Heaven | 1 | 14 |
+| Alternative & Punk | Bowels Of The Devil | 2 | 41 |
+| Blues | When My Left Eye Jumps | 2 | 8 |
+| Bossa Nova | Onde Anda Você | 2 | 1 |
+| Classical | Scheherazade, Op. 35: I. The Sea and Sindbad's Ship | 2 | 5 |
+| Comedy | Phyllis's Wedding | 2 | 1 |
+| Drama | The Fix | 2 | 2 |
+| Easy Listening | New York, New York | 1 | 10 |
+| Electronica/Dance | Light Years | 2 | 1 |
+| Heavy Metal | Wildest Dreams | 1 | 12 |
+| Hip Hop/Rap | Rappers Reais | 2 | 2 |
+| Jazz | Por Causa De Você | 2 | 12 |
+| Latin | Meditação | 2 | 46 |
+| Metal | Welcome Home (Sanitarium) | 2 | 33 |
+| Pop | Give Peace a Chance | 2 | 2 |
+| R&B/Soul | Hey America | 2 | 4 |
+| Reggae | A Cor Do Sol | 2 | 2 |
+| Rock | Balls to the Wall | 2 | 90 |
+| Rock And Roll | Money | 1 | 6 |
+| Sci Fi & Fantasy | Crossroads, Pt. 1 | 1 | 20 |
+| Science Fiction | The Woman King | 2 | 1 |
+| Soundtrack | Plot 180 | 2 | 1 |
+| TV Shows | Walkabout | 2 | 4 |
+| World | No Futuro | 1 | 13 |
