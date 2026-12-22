@@ -67,3 +67,4 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
 - [docs/metrics.md](docs/metrics.md): metric definitions, including the euro rule
 - [docs/glossary.md](docs/glossary.md), [docs/naming.md](docs/naming.md)
 - [docs/decisions.md](docs/decisions.md): decisions and what they cost
+- [docs/limitations.md](docs/limitations.md): what the pipeline does not handle yet
