@@ -33,4 +33,5 @@ duckdb data/music.duckdb < scripts/profile_raw.sql          # checks on raw
 - Naming rules: `docs/naming.md`
 - Metric definitions (revenue, euro rule): `docs/metrics.md`
 - Why things are the way they are: `docs/decisions.md`
+- What it does not handle yet: `docs/limitations.md`
 - Tables and relationships: `docs/source-model.md`
