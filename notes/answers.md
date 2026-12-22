@@ -345,3 +345,51 @@ clear winner. Opera has no sales.
 | Soundtrack | Plot 180 | 2 | 1 |
 | TV Shows | Walkabout | 2 | 4 |
 | World | No Futuro | 1 | 13 |
+
+## Project 1: questions
+
+Answers marked *(AI draft)* were written by Claude in my style; the rest are mine.
+
+### 1. What is the grain of Invoice and InvoiceLine, and of the result of question 5?
+
+invoice is one row per invoice, invoiceline is one row per track sold on an invoice, q5 result is one row per artist *(AI draft)*
+
+### 2. Why did the fan-out not produce an error?
+
+the sql is valid, join repeats the invoice row for every line and sum adds whatever rows it gets. only checking against a known total (2,328.60) or count(*) vs count(distinct key) shows it *(AI draft)*
+
+### 3. WHERE vs HAVING, and WHERE vs QUALIFY
+
+where filters rows before grouping, having filters groups after aggregation. qualify filters after window functions are calculated, where runs before them so it cant see row_number *(AI draft)*
+
+### 4. When would finding the artist through the album give the wrong artist?
+
+on compilation albums. album belongs to one artist (like various artists) but each track has its own performer, model stores artist of the album not performer of the track *(AI draft)*
+
+## Project 2: questions
+
+### 1. What does idempotent mean, and how did you make this script idempotent?
+
+it deletes the previous file and it replaces it with new data. If it fails, old one remains, it has also period defined which is loaded.
+
+correction: it doesnt delete first, it writes to a temp file and renames it over the old one, and load_rates replaces raw.rates every run, so twice gives same as once *(AI draft)*
+
+### 2. Why does the raw layer keep the duplicate dates?
+
+unaltered state, fixing is done after
+
+so raw shows what the source really sent and everything later can be rerun without calling the api again. duplicates removed in week 2 in one place with a test *(AI draft)*
+
+### 3. Invoices start on 1 January 2009. Why does the range start in December 2008?
+
+1 jan 2009 is a holiday, no ecb rate that day. first invoice needs the last rate before it which is 31 dec 2008 *(AI draft)*
+
+### 4. What would change if the API offered only "latest rates" and no history?
+
+couldnt reload or backfill the past, would have to call it every day and never miss one. raw files would be the only copy of history, a missed day is lost *(AI draft)*
+
+### 5. Which parts of your script are tested, which are not, and why?
+
+the test swaps sleep for a fake
+
+tested: month list, file names, retry decision and waits, fetch with a fake session, saved responses in tests/fixtures. real api call is not tested, it would be slow, hit the rate limit and fail for reasons outside the code *(AI draft)*
