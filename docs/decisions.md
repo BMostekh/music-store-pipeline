@@ -59,3 +59,23 @@ Each decision: the problem, the options, the choice, why, and what we gave up.
   `raw.load_manifest` with one row per table or file per run.
 - **Why:** they describe the load, not the data, so they belong in raw; corrections do not.
 - **Gave up:** a few more columns, and the manifest grows with every run.
+
+## 10. dbt on DuckDB, staging as views and marts as tables
+- **Problem:** the cleaning and joins of week 1 were loose SQL files with no order and no tests.
+- **Choice:** dbt-core 1.12.8 with dbt-duckdb 1.11.1, writing into the same `data/music.duckdb`.
+- **Why:** dbt builds models in dependency order and runs tests in the same command; views keep
+  staging cheap, tables keep the marts fast to query.
+- **Gave up:** a second tool to learn, and staging views run again every time a mart is built.
+
+## 11. Rate on or before the invoice date, in one intermediate model
+- **Problem:** 118 invoices fall on a weekend and there is no rate on those days.
+- **Choice:** `int_invoice_rates` takes the latest rate dated on or before each invoice date.
+- **Why:** it is the rate that was known at the time, and the rule lives in one place.
+- **Gave up:** 122 invoices use a rate from an earlier day (up to 4 days for holidays).
+
+## 12. Customer history as a check snapshot (SCD type 2)
+- **Problem:** customers move and change email; overwriting loses where they were.
+- **Choice:** a dbt snapshot with the `check` strategy on the address and contact columns.
+- **Why:** the source has no "updated at" column, so the only way to see a change is to compare.
+- **Gave up:** history starts at the first snapshot, and changes between two runs are missed.
+

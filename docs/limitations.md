@@ -7,9 +7,9 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 
 | Limitation | What it means | Planned |
 | --- | --- | --- |
-| `raw.rates` is not unique on `date` | 24 dates appear in two monthly files (1,327 rows, 1,303 dates). A join on `date` fans out | Week 2: deduplicate once, with a test |
-| No rate on weekends and holidays | 118 of 412 invoices fall on a weekend. A plain join on the invoice date finds no rate | Week 2: rate on or before the invoice date (`docs/metrics.md`) |
-| Rates are stored as `DOUBLE` | Sums show floating-point noise (1733.5299999999995 instead of 1,733.53) | Week 2: round per invoice, store money as `DECIMAL` |
+| `raw.rates` is not unique on `date` | 24 dates appear in two monthly files (1,327 rows, 1,303 dates). A join on `date` fans out | Fixed in raw by design; `stg_rates` keeps one row per date, tested `unique` |
+| No rate on weekends and holidays | 118 of 412 invoices fall on a weekend. A plain join on the invoice date finds no rate | Handled in `int_invoice_rates` (rate on or before); 122 invoices use an earlier date |
+| Rates are stored as `DOUBLE` | Sums show floating-point noise (1733.5299999999995 instead of 1,733.53) | Still `DOUBLE` in raw; staging casts to `DECIMAL(10,4)` and `fct_invoice` rounds per invoice |
 | One currency pair, one period | Only EUR->USD from the ECB, December 2008 to December 2013 | Not planned; a second quote is a stretch task |
 | Chinook is a fixed snapshot | Release 1.4.5 only. Newer releases date invoices 2021 to 2025 and break the rates join | By design |
 | Artist comes from the album | Compilation tracks show the album's artist, not the performer | Not fixable from this source |
@@ -32,8 +32,8 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 | Limitation | What it means | Planned |
 | --- | --- | --- |
 | Loads rebuild whole tables | `load_rates.py` reads every file into memory and replaces `raw.rates`. Fine for 1,327 rows, not for millions | Week 3: bulk and incremental loads |
-| Keys are not enforced | DuckDB did not copy the SQLite keys. A duplicate or orphan is caught only when someone runs `profile_raw.sql` | Week 2: dbt tests |
-| `profile_raw.sql` reports, it does not stop anything | A bad count prints a number; nothing fails | Week 2 tests, week 4 gates |
+| Keys are not enforced | DuckDB did not copy the SQLite keys. A duplicate or orphan is caught only when someone runs `profile_raw.sql` | Raw still has none; staging and marts have `unique`, `not_null` and relationship tests |
+| `profile_raw.sql` reports, it does not stop anything | A bad count prints a number; nothing fails | The dbt tests now fail the build; `profile_raw.sql` still only reports. Week 4: gates |
 | `raw.load_manifest` only grows | One row per table or file per run, never cleaned up | Fine at this size |
 | The manifest is defined twice | Its `CREATE TABLE` is in both `load_chinook.sql` and `load_rates.py`; they must be changed together | Week 2: one place, in dbt |
 
@@ -43,3 +43,12 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 | --- | --- | --- |
 | Everything runs by hand | No scheduler and no CI: tests, loads and the profile run only when someone starts them | Week 4: Airflow and GitHub Actions |
 | Local, single user | One DuckDB file on one laptop. `data/` is not in Git, so the raw files exist only there and at the source | Week 3: cloud warehouse and lakehouse |
+
+## Star schema (week 2)
+
+| Limitation | What it means | Plan |
+|---|---|---|
+| Customer history starts at the first snapshot | `valid_from` is when the snapshot ran, not when the customer really moved. Every 2009 invoice joins to a version that starts in 2026 | Accept: the source has no change dates |
+| Changes between snapshots are lost | If a customer moves twice between two runs, only the last address is kept | Run the snapshot on every load (week 4) |
+| Joining invoices to `dim_customer` on `customer_id` alone fans out | With history, it gives 426 invoices and $2,405.84 instead of 412 and $2,328.60 | Join on `is_current` or on the date range (`docs/design.md`) |
+| Marts are rebuilt in full | Fine at 412 invoices; slow at millions | Incremental models (week 2 stretch) |

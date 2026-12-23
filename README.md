@@ -50,11 +50,24 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
 
    The last one should show a total revenue of 2328.60 from 412 invoices.
 
+6. Build the star schema with dbt (models, snapshot and tests in one command):
+
+   ```
+   cd dbt
+   ../.venv/bin/dbt deps --profiles-dir .
+   ../.venv/bin/dbt build --profiles-dir .
+   ```
+
+   Expect PASS=65 and ERROR=0. `fct_invoice` has 412 rows, $2,328.60 and €1,733.53.
+   To see the customer history work, run `duckdb data/music.duckdb < scripts/simulate_second_load.sql`
+   from the repository root, then `dbt build` again: `dim_customer` goes from 59 to 61 rows.
+
 ## Contents
 
 - `scripts/`: loading (`load_chinook.sql`, `ingest_rates.py`, `load_rates.py`), the API contract
   (`rates_contract.py`) and the raw-layer profile (`profile_raw.sql`)
 - `sql/p1/`: the project 1 queries
+- `dbt/`: the star schema (project 3); `sql/p3/`: P1 questions 4 to 6 rerun on it
 - `tests/`: pytest tests and saved API responses in `tests/fixtures/`
 - `practice/`: small practice tables for the SQL exercises
 - `notes/answers.md`: query results and answers
@@ -64,6 +77,7 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
 - [CLAUDE.md](CLAUDE.md): the key rules, on one page
 - [docs/source-model.md](docs/source-model.md): the source tables and how they relate
 - [docs/sources/](docs/sources/): one page per source ([Chinook](docs/sources/chinook.md), [Frankfurter](docs/sources/frankfurter.md))
+- [docs/design.md](docs/design.md): the star schema, its grain and what it cannot answer
 - [docs/metrics.md](docs/metrics.md): metric definitions, including the euro rule
 - [docs/glossary.md](docs/glossary.md), [docs/naming.md](docs/naming.md)
 - [docs/decisions.md](docs/decisions.md): decisions and what they cost

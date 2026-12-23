@@ -393,3 +393,24 @@ couldnt reload or backfill the past, would have to call it every day and never m
 the test swaps sleep for a fake
 
 tested: month list, file names, retry decision and waits, fetch with a fake session, saved responses in tests/fixtures. real api call is not tested, it would be slow, hit the rate limit and fail for reasons outside the code *(AI draft)*
+
+## Project 3
+
+### Proving a test works *(AI draft)*
+
+I commented out the `qualify` line in `stg_rates`, so the 24 duplicate dates came back, and ran
+`dbt build`:
+
+- `unique_stg_rates_rate_date` failed with 24 rows, one per duplicate date.
+- 14 nodes downstream were skipped: `int_invoice_rates`, `fct_invoice`, their tests, and the two
+  revenue checks. dbt does not build on top of a failed test.
+- Result: `PASS=50 WARN=0 ERROR=1 SKIP=14`.
+
+After putting the line back, `dbt build` gave `PASS=65 ERROR=0`. The test is real: it fails when
+the problem it guards against is there.
+
+### P1 questions 4 to 6 on the marts
+
+`sql/p3/` reruns them on `fct_invoice`, `fct_invoice_line` and `dim_track`. The numbers match P1:
+revenue per year 449.46 / 481.45 / 469.58 / 477.53 / 450.58, top artist Iron Maiden 138.60, top
+genre Rock 826.65. Revenue per year in euros: 323.43 / 362.16 / 336.32 / 371.79 / 339.83.
