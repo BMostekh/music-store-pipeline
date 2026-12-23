@@ -1,0 +1,10 @@
+# Connection settings. Committed on purpose: for DuckDB this is only a file path.
+# Never put a secret here; in week 3 the Snowflake target reads them from environment variables.
+music_store:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('MUSIC_DB_PATH', '../data/music.duckdb') }}"
+      schema: analytics
+      threads: 4

@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: stg_albums
+    description: One row per album.
+    columns:
+      - name: album_id
+        data_tests: [unique, not_null]
+  - name: stg_artists
+    description: One row per artist (Chinook's own artist list).
+    columns:
+      - name: artist_id
+        data_tests: [unique, not_null]
+  - name: stg_customers
+    description: One row per customer, as currently in the source.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+  - name: stg_employees
+    description: One row per employee.
+    columns:
+      - name: employee_id
+        data_tests: [unique, not_null]
+  - name: stg_genres
+    description: One row per genre.
+    columns:
+      - name: genre_id
+        data_tests: [unique, not_null]
+  - name: stg_invoices
+    description: One row per invoice, in dollars.
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_customers'), field: customer_id}}
+  - name: stg_invoice_lines
+    description: One row per invoice line.
+    columns:
+      - name: invoice_line_id
+        data_tests: [unique, not_null]
+  - name: stg_media_types
+    description: One row per media type.
+    columns:
+      - name: media_type_id
+        data_tests: [unique, not_null]
+  - name: stg_tracks
+    description: One row per track.
+    columns:
+      - name: track_id
+        data_tests: [unique, not_null]
+  - name: stg_rates
+    description: One row per ECB business day, EUR->USD. Duplicate dates from raw removed.
+    columns:
+      - name: rate_date
+        description: The business day the rate was published for. Unique here, unlike raw.rates.
+        data_tests: [unique, not_null]
+      - name: usd_per_eur
+        description: US dollars per 1 euro.
+        data_tests: [not_null]

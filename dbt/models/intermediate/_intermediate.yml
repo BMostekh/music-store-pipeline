@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: int_invoice_rates
+    description: For each invoice, the last ECB rate published on or before the invoice date.
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: rate_date
+        data_tests: [not_null]
