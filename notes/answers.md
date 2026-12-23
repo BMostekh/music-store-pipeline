@@ -440,3 +440,26 @@ Latin & World 439.56, Screen 240.69, Jazz & Blues 139.59, Pop & Urban 106.92, Cl
 
 No sci-fi sales in 2009. The snapshot holds both versions of 18 and 20 (active, then retired) and
 the new node 201.
+
+## V2-4 and V2-5 *(AI draft)*
+
+### What happened with MusicBrainz
+
+most requests got 503 with retry-after 1 and x-ratelimit-zone: global, so the whole service was busy,
+not us. waiting 1 s as told failed 8 times in a row, so the script now waits 5, 10, 20, 40, 60 s
+after a 503. it keeps one file per artist and skips those on the next run, so every stopped run
+kept its work and the next one went on from there.
+
+### Entity resolution: why precision first
+
+between jaro-winkler 0.88 and 0.95, 19 of the 20 pairs I read were different artists (Christopher
+O'Riley vs Christopher Coe) or a combined credit vs one member (Berliner Philharmoniker & Hans Rosbaud
+vs Berliner Philharmoniker). merging them would add one artist's revenue to another and nobody would
+notice. a missed match only leaves a gap that review can close later.
+
+### What the uniqueness test caught
+
+the first build failed the test "one source ID, one canonical ID" with 2 rows: Spotify's "Santana" and
+"R.E.M." appeared several times, because 9 Chinook Santana records (Santana Feat. ...) all matched it.
+they all pointed at the same canonical artist, so it was duplicates, not a wrong merge: map_artist now
+keeps one row per source record.
