@@ -44,7 +44,7 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 | Everything runs by hand | No scheduler and no CI: tests, loads and the profile run only when someone starts them | Week 4: Airflow and GitHub Actions |
 | Local, single user | One DuckDB file on one laptop. `data/` is not in Git, so the raw files exist only there and at the source | Week 3: cloud warehouse and lakehouse |
 
-## Star schema (week 2)
+## Star schema and artist matching (week 2)
 
 | Limitation | What it means | Plan |
 |---|---|---|
@@ -52,3 +52,8 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 | Changes between snapshots are lost | If a customer moves twice between two runs, only the last address is kept | Run the snapshot on every load (week 4) |
 | Joining invoices to `dim_customer` on `customer_id` alone fans out | With history, it gives 426 invoices and $2,405.84 instead of 412 and $2,328.60 | Join on `is_current` or on the date range (`docs/design.md`) |
 | Marts are rebuilt in full | Fine at 412 invoices; slow at millions | Incremental models (week 2 stretch) |
+| Spotify has no artist IDs | The name is the source ID, so two Spotify artists with the same name are one record | Accept for learning; the Web API has IDs |
+| Canonical IDs depend on Chinook IDs | `ca_0059` comes from the smallest Chinook ID in a cluster. If Chinook renumbered its artists, IDs would move | Store issued IDs in a table and never recompute them |
+| The MusicBrainz lookup is slow when the service is busy | 503 for most requests; a full run can take over an hour | Run it on a schedule, resuming (week 4) |
+| Only 20 uncertain artist pairs were read | The rest of the review queue stays unmatched | Read the queue in batches |
+

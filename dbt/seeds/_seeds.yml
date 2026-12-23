@@ -33,3 +33,21 @@ seeds:
     columns:
       - name: old_node_id
         data_tests: [unique]
+  - name: artist_review_decisions
+    description: >
+      Decisions on uncertain artist matches, read by a person. The next run applies them:
+      'match' links the pair, 'no_match' keeps it apart and out of the review queue.
+    config:
+      column_types:
+        chinook_artist_id: integer
+        decided_on: date
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [chinook_artist_id, source_system, source_id]
+    columns:
+      - name: decision
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['match', 'no_match']

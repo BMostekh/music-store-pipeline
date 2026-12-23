@@ -18,3 +18,7 @@ sources:
         description: One row per day per monthly file. Not unique on date (24 dates appear in two files).
       - name: load_manifest
         description: One row per table or file per load run (append-only).
+      - name: spotify_tracks
+        description: Spotify Tracks Dataset, unchanged, all text. Learning use only; never publish rows.
+      - name: musicbrainz_artist_search
+        description: One MusicBrainz search response per Chinook artist, unchanged JSON.

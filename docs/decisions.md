@@ -97,3 +97,27 @@ Each decision: the problem, the options, the choice, why, and what we gave up.
 - **Why:** an ID means the same thing forever, so history and the crosswalk stay readable.
 - **Gave up:** the seed keeps growing with retired rows.
 
+## 15. Entity resolution prefers precision
+- **Problem:** artist names differ across sources, and similar names are often different artists.
+- **Choice:** exact matches on a normalised name; fuzzy matches only at Jaro-Winkler 0.95 or more
+  with at most 2 edits; a review band from 0.88 to 0.95 decided by a person in a seed.
+- **Why:** a wrong merge silently mixes two artists' revenue; a missed match only leaves a gap that
+  review can close. Of 20 pairs between 0.88 and 0.95, 19 were different artists.
+- **Gave up:** a lower match rate, and a review queue that needs a person.
+
+## 16. A featured artist belongs to the main artist
+- **Problem:** Chinook credits `Santana`, `Santana Feat. Eric Clapton` and 7 more Santana records
+  as separate artists.
+- **Choice:** `normalize_name` drops everything from "feat." on, so they cluster into one canonical artist.
+- **Why:** the store sells them as Santana records; the guest is not the artist of the album.
+- **Gave up:** revenue per guest artist. Combined credits with "&" (an orchestra and its conductor)
+  stay separate: neither name alone is the same entity.
+
+## 17. MusicBrainz: 503 means "slow down", and the lookup resumes
+- **Problem:** MusicBrainz answered most requests with 503 and `Retry-After: 1`, with the header
+  `x-ratelimit-zone: global`: the whole service was busy, not just our client.
+- **Choice:** wait at least 5, 10, 20, 40 s, up to 60 s, after each 503, longer than the server
+  suggests; one file per artist, skipped on the next run.
+- **Why:** waiting 1 s as told failed 8 times in a row; resuming means a stopped run loses nothing.
+- **Gave up:** the full lookup took far longer than the 5 minutes the rate limit alone would need.
+
