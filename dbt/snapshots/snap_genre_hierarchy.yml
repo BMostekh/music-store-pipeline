@@ -1,0 +1,9 @@
+snapshots:
+  - name: snap_genre_hierarchy
+    description: Every version of every node in the genre taxonomy (SCD type 2).
+    relation: ref('genre_hierarchy')
+    config:
+      schema: snapshots
+      unique_key: node_id
+      strategy: check
+      check_cols: [parent_id, name, level, status]

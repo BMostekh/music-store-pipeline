@@ -79,3 +79,21 @@ Each decision: the problem, the options, the choice, why, and what we gave up.
 - **Why:** the source has no "updated at" column, so the only way to see a change is to compare.
 - **Gave up:** history starts at the first snapshot, and changes between two runs are missed.
 
+## 13. Genre changes: keep "as it was" and "restated"
+- **Problem:** Science Fiction and Sci Fi & Fantasy were merged into one genre (taxonomy version 2).
+  Reported under the old genres, the series stops in 2026 and a new one starts: a false break that a
+  model would read as a real change in demand.
+- **Choice:** `rpt_genre_revenue_year` shows both. "As it was" uses the genre valid on the invoice
+  date; "restated" maps old genres to new ones through `genre_crosswalk` for all of history.
+- **Why:** finance must be able to reproduce a past report exactly (as it was); trends and models
+  need one unbroken series (restated). A test checks that the merged genre's restated revenue equals
+  the two old genres' revenue in every year.
+- **Gave up:** two numbers per genre, so every report must say which one it shows.
+
+## 14. Taxonomy IDs are never reused
+- **Problem:** if a retired ID is given to a new genre, old reports silently change meaning.
+- **Choice:** a retired node keeps its row with `status = 'retired'`; a new or merged genre gets a
+  new ID (201 for the merged genre). Chinook IDs stay 1 to 25; our groups use 100 and up.
+- **Why:** an ID means the same thing forever, so history and the crosswalk stay readable.
+- **Gave up:** the seed keeps growing with retired rows.
+

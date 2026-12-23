@@ -414,3 +414,29 @@ the problem it guards against is there.
 `sql/p3/` reruns them on `fct_invoice`, `fct_invoice_line` and `dim_track`. The numbers match P1:
 revenue per year 449.46 / 481.45 / 469.58 / 477.53 / 450.58, top artist Iron Maiden 138.60, top
 genre Rock 826.65. Revenue per year in euros: 323.43 / 362.16 / 336.32 / 371.79 / 339.83.
+
+## V2-6 to V2-8 *(AI draft)*
+
+### When is the parent-child form better, and when the flattened form?
+
+parent-child is better for storing and changing the tree: one row per node, any depth, a move is one
+changed parent_id, and the snapshot can track it. flattened is better for reading and reporting:
+one column per level, so revenue by level 2 is a plain group by, no recursion. we keep parent-child
+as the source (seed) and build the flattened form from it (dim_genre).
+
+### Taxonomy totals
+
+Every level of the taxonomy adds up to $2,328.60, as it was and restated. Level 2: Rock 1,361.25,
+Latin & World 439.56, Screen 240.69, Jazz & Blues 139.59, Pop & Urban 106.92, Classical 40.59.
+
+### Change drill: Science Fiction (18) + Sci Fi & Fantasy (20) → Science Fiction & Fantasy (201)
+
+| Year | 18 + 20 as it was | 201 restated |
+|---|---|---|
+| 2010 | 13.93 | 13.93 |
+| 2011 | 21.89 | 21.89 |
+| 2012 | 13.93 | 13.93 |
+| 2013 | 1.99 | 1.99 |
+
+No sci-fi sales in 2009. The snapshot holds both versions of 18 and 20 (active, then retired) and
+the new node 201.

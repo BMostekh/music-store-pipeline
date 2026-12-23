@@ -50,3 +50,23 @@ Rules that follow from the grain:
 2. **Revenue in euros on the day of payment, or in any currency other than EUR.** We hold one
    pair (EUR to USD) and use the rate on or before the invoice date. The source has no payment
    dates and no other currencies.
+
+## Genre taxonomy (V2-6 to V2-8)
+
+- `dbt/seeds/genre_hierarchy.csv`: parent-child form, `node_id, parent_id, name, level, status,
+  taxonomy_version`. All 25 Chinook genres sit under 6 groups below one root, 4 levels deep.
+- `int_genre_paths`: a recursive CTE walks from the root and records each node's path.
+- `dim_genre`: the flattened form, one column per level (`level_1_name` to `level_4_name`). A node
+  above level 4 repeats itself in the deeper columns, so a group by any level counts each track once.
+- `snap_genre_hierarchy`: every version of every node (SCD type 2).
+- `genre_crosswalk` and `rpt_genre_revenue_year`: revenue per year and node at every level, as it
+  was and restated (decision 13). Every level adds up to $2,328.60 in both views.
+- `rel_edges` and `docs/ontology.md`: the relationships and the rules they obey.
+
+| `rpt_genre_revenue_year` | One row is | Key |
+|---|---|---|
+| | one year, one level, one node at that level | `invoice_year`, `level`, `node_id` |
+
+Sum `rpt_genre_revenue_year` within one level only: summing across levels counts the same
+revenue up to 4 times.
+

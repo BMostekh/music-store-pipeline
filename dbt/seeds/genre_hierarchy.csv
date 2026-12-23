@@ -1,0 +1,33 @@
+node_id,parent_id,name,level,status,taxonomy_version
+100,,All music,1,active,2
+1,100,Rock,2,active,2
+5,1,Rock And Roll,3,active,2
+3,1,Metal,3,active,2
+13,3,Heavy Metal,4,active,2
+4,1,Alternative & Punk,3,active,2
+23,4,Alternative,4,active,2
+110,100,Jazz & Blues,2,active,2
+2,110,Jazz,3,active,2
+6,110,Blues,3,active,2
+111,100,Latin & World,2,active,2
+7,111,Latin,3,active,2
+11,7,Bossa Nova,4,active,2
+8,111,Reggae,3,active,2
+16,111,World,3,active,2
+112,100,Pop & Urban,2,active,2
+9,112,Pop,3,active,2
+12,112,Easy Listening,3,active,2
+14,112,R&B/Soul,3,active,2
+15,112,Electronica/Dance,3,active,2
+17,112,Hip Hop/Rap,3,active,2
+113,100,Classical,2,active,2
+24,113,Classical,3,active,2
+25,24,Opera,4,active,2
+114,100,Screen,2,active,2
+10,114,Soundtrack,3,active,2
+19,114,TV Shows,3,active,2
+18,19,Science Fiction,4,retired,2
+20,19,Sci Fi & Fantasy,4,retired,2
+21,19,Drama,4,active,2
+22,19,Comedy,4,active,2
+201,19,Science Fiction & Fantasy,4,active,2

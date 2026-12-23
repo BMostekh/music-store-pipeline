@@ -8,3 +8,15 @@ models:
         data_tests: [unique, not_null]
       - name: rate_date
         data_tests: [not_null]
+
+  - name: int_genre_paths
+    description: Every node the root can reach, with its path of IDs and names (recursive CTE).
+    columns:
+      - name: node_id
+        data_tests: [unique]
+
+  - name: int_line_genre
+    description: Each invoice line with its genre node as it was and restated through the crosswalk.
+    columns:
+      - name: invoice_line_id
+        data_tests: [unique, not_null]

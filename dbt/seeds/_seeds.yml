@@ -1,0 +1,35 @@
+version: 2
+
+seeds:
+  - name: genre_hierarchy
+    description: >
+      The genre taxonomy in parent-child form. Nodes 1 to 25 are the Chinook genre IDs;
+      nodes 100 and up are groups we added. IDs are never reused: a retired node keeps its row
+      with status 'retired'. taxonomy_version says which version of the taxonomy the file is.
+    config:
+      column_types:
+        node_id: integer
+        parent_id: integer
+        level: integer
+        taxonomy_version: integer
+    columns:
+      - name: node_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['active', 'retired']
+  - name: genre_crosswalk
+    description: >
+      Old node to new node, from the date a change takes effect. Used to restate history
+      under today's taxonomy. Empty in version 1.
+    config:
+      column_types:
+        old_node_id: integer
+        new_node_id: integer
+        effective_date: date
+        taxonomy_version: integer
+    columns:
+      - name: old_node_id
+        data_tests: [unique]

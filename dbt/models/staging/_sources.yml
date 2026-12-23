@@ -16,3 +16,5 @@ sources:
       - name: Track
       - name: rates
         description: One row per day per monthly file. Not unique on date (24 dates appear in two files).
+      - name: load_manifest
+        description: One row per table or file per load run (append-only).

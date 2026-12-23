@@ -75,3 +75,25 @@ models:
         data_tests: [not_null]
       - name: is_current
         description: True for the latest version of each customer.
+
+  - name: dim_genre
+    description: The genre taxonomy, flattened. One row per node; level_1 to level_4 columns, filled down.
+    columns:
+      - name: node_id
+        data_tests: [unique, not_null]
+
+  - name: rpt_genre_revenue_year
+    description: Revenue per year, taxonomy level and node, "as it was" and "restated". Sum within one level only.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [invoice_year, level, node_id]
+
+  - name: rel_edges
+    description: Relationships as edges (from_id, to_id, relationship_type, valid_from, valid_to). Rules in docs/ontology.md.
+    columns:
+      - name: relationship_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['part_of_album', 'performed_by', 'belongs_to_genre', 'child_of']
