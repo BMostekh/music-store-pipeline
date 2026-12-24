@@ -463,3 +463,35 @@ the first build failed the test "one source ID, one canonical ID" with 2 rows: S
 "R.E.M." appeared several times, because 9 Chinook Santana records (Santana Feat. ...) all matched it.
 they all pointed at the same canonical artist, so it was duplicates, not a wrong merge: map_artist now
 keeps one row per source record.
+
+## Project 3: questions *(AI draft)*
+
+Say each one back in your own words to close the tracker row.
+
+### 1. Grain of fct_invoice
+
+one row is one invoice. 412 rows, key invoice_id. revenue comes from total_usd here, never after a join to the lines.
+
+### 2. Grain of fct_invoice_line
+
+one row is one track on one invoice. 2,240 rows, key invoice_line_id. use it for anything about tracks: genre, artist.
+
+### 3. Grain of dim_customer
+
+one row is one version of one customer. 59 rows, 61 after the second load, key customer_key. customer_id is not unique any more, so join on is_current or on the date range.
+
+### 4. Grain of dim_track
+
+one row is one track, with its album, artist, genre and media type already joined. 3,503 rows, key track_id.
+
+### 5. Grain of dim_date
+
+one row is one calendar day from 2009 to 2013, whether anything was sold or not. 1,826 rows (5 x 365 + 29 Feb 2012), key date_day.
+
+### 6. source() vs ref()
+
+source() points at a table dbt did not build: raw, loaded by our scripts. ref() points at a model dbt builds. dbt reads the ref()s to know the build order, and source() lets it show where raw data comes in.
+
+### 7. Views vs tables
+
+a view is a saved query, nothing is stored, it runs again every time it is read. a table stores the result. staging is views because it is cheap and always up to date with raw; marts are tables because people query them a lot and they should be fast.
