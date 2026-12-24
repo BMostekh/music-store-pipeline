@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: fct_invoice
+    description: >
+      One row per invoice. Revenue in dollars and in euros, converted with the last
+      ECB rate on or before the invoice date and rounded per invoice (docs/metrics.md).
+    columns:
+      - name: invoice_id
+        description: Key. One row per invoice.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: The customer. Join to dim_customer on customer_id and is_current, or on the version valid at invoice_date, never on customer_id alone.
+        data_tests: [not_null]
+      - name: invoice_date
+        description: Invoice date, no time zone.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: total_usd
+        description: Invoice total in dollars.
+        data_tests: [not_null]
+      - name: usd_per_eur
+        description: The rate used, US dollars per euro.
+      - name: rate_date
+        description: The date of the rate used; differs from invoice_date on weekends and holidays.
+      - name: total_eur
+        description: total_usd / usd_per_eur, rounded to cents per invoice.
+
+  - name: fct_invoice_line
+    description: One row per invoice line, which is one track sold on one invoice.
+    columns:
+      - name: invoice_line_id
+        description: Key. One row per invoice line.
+        data_tests: [unique, not_null]
+      - name: invoice_id
+        description: The invoice this line belongs to.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('fct_invoice'), field: invoice_id}}
+      - name: track_id
+        description: The track sold.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_track'), field: track_id}}
+      - name: line_total_usd
+        description: unit_price_usd * quantity.
+
+  - name: dim_track
+    description: One row per track, with album, artist, genre and media type flattened in.
+    columns:
+      - name: track_id
+        description: Key. One row per track.
+        data_tests: [unique, not_null]
+      - name: artist_name
+        description: The album's artist. For compilations this is not the performer (docs/limitations.md).
+
+  - name: dim_date
+    description: One row per calendar day from 2009-01-01 to 2013-12-31, generated with date_spine.
+    columns:
+      - name: date_day
+        description: Key. One row per day.
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: >
+      One row per version of a customer (SCD type 2). valid_from is when dbt first saw
+      the version, not when the change happened in the real world.
+    columns:
+      - name: customer_key
+        description: Key. Unique per version (customer_id + valid_from).
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: The customer. Not unique here once a customer has changed.
+        data_tests: [not_null]
+      - name: is_current
+        description: True for the latest version of each customer.
+
+  - name: dim_genre
+    description: The genre taxonomy, flattened. One row per node; level_1 to level_4 columns, filled down.
+    columns:
+      - name: node_id
+        data_tests: [unique, not_null]
+
+  - name: rpt_genre_revenue_year
+    description: Revenue per year, taxonomy level and node, "as it was" and "restated". Sum within one level only.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [invoice_year, level, node_id]
+
+  - name: rel_edges
+    description: Relationships as edges (from_id, to_id, relationship_type, valid_from, valid_to). Rules in docs/ontology.md.
+    columns:
+      - name: relationship_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['part_of_album', 'performed_by', 'belongs_to_genre', 'child_of']

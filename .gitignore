@@ -19,3 +19,5 @@ logs/
 # Python caches
 __pycache__/
 .pytest_cache/
+.user.yml
+*.duckdb.wal

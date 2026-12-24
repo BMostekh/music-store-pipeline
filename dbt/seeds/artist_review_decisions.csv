@@ -1,0 +1,21 @@
+chinook_artist_id,source_system,source_id,decision,decided_on,reason
+46,spotify,Jorge Ben Jor,match,2026-12-23,Same person: Jorge Ben has used the name Jorge Ben Jor since 1989
+215,spotify,Academy of St. Martin in the Fields Chamber Ensemble,no_match,2026-12-23,Combined credit with the conductor; the ensemble alone is a different entity
+250,spotify,Christopher Coe,no_match,2026-12-23,Different person; only the first name is shared
+79,spotify,Dennis Schober,no_match,2026-12-23,Different person; only the first name is shared
+170,spotify,Jack Jones,no_match,2026-12-23,Different singer; only the first name is shared
+108,spotify,Monica Naranjo,no_match,2026-12-23,Different singer; only the first name is shared
+229,spotify,Boston Symphony Orchestra,no_match,2026-12-23,Combined credit with the conductor; the orchestra alone is a different entity
+25,spotify,Milton Nascimento,no_match,2026-12-23,Combined credit; Milton Nascimento alone is a different entity
+233,spotify,Chicago Symphony Orchestra,no_match,2026-12-23,Combined credit with the conductor; the orchestra alone is a different entity
+244,spotify,The Choir Of Westminster Abbey,no_match,2026-12-23,Combined credit with the organist; the choir alone is a different entity
+214,spotify,Academy of St. Martin in the Fields,no_match,2026-12-23,Combined credit with the conductor; the orchestra alone is a different entity
+237,spotify,Berliner Philharmoniker,no_match,2026-12-23,Combined credit with the conductor; the orchestra alone is a different entity
+39,spotify,Fernanda Costa,no_match,2026-12-23,Different singer; only the first name is shared
+275,spotify,Philip Glass,no_match,2026-12-23,The ensemble is not the composer
+69,spotify,Gene Karz,no_match,2026-12-23,Different person; only the first name is shared
+217,spotify,Royal Philharmonic Orchestra,no_match,2026-12-23,Combined credit with the conductor; the orchestra alone is a different entity
+24,spotify,Marcos Almeida,no_match,2026-12-23,Different person; only the first name is shared
+71,spotify,Vinícius de Moraes,no_match,2026-12-23,Combined credit with Baden Powell; one member alone is a different entity
+266,spotify,Martin Jones,no_match,2026-12-23,Different pianist; only the first name is shared
+149,spotify,Lost Sky,no_match,2026-12-23,Chinook's Lost is the TV series soundtrack; Lost Sky is an electronic producer

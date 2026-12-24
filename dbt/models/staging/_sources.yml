@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Data as it arrived, loaded by scripts/load_chinook.sql and scripts/load_rates.py. Never changed by dbt.
+    schema: raw
+    tables:
+      - name: Album
+      - name: Artist
+      - name: Customer
+      - name: Employee
+      - name: Genre
+      - name: Invoice
+      - name: InvoiceLine
+      - name: MediaType
+      - name: Track
+      - name: rates
+        description: One row per day per monthly file. Not unique on date (24 dates appear in two files).
+      - name: load_manifest
+        description: One row per table or file per load run (append-only).
+      - name: spotify_tracks
+        description: Spotify Tracks Dataset, unchanged, all text. Learning use only; never publish rows.
+      - name: musicbrainz_artist_search
+        description: One MusicBrainz search response per Chinook artist, unchanged JSON.

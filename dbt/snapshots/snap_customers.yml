@@ -1,0 +1,10 @@
+snapshots:
+  - name: snap_customers
+    description: History of customers. A new version whenever one of the check columns changes.
+    relation: ref('stg_customers')
+    config:
+      schema: snapshots
+      unique_key: customer_id
+      strategy: check
+      # The export has no reliable "last modified" column, so compare the columns that can change.
+      check_cols: [first_name, last_name, company, address, city, state, country, postal_code, phone, email, support_rep_id]

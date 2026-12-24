@@ -1,0 +1,31 @@
+name: music_store
+version: "1.0.0"
+config-version: 2
+profile: music_store
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# Layers: staging and intermediate are views (cheap, always current);
+# marts are tables (read often). dbt adds each +schema to the target schema,
+# so staging lands in analytics_staging, marts in analytics_marts.
+models:
+  music_store:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  music_store:
+    +schema: seeds

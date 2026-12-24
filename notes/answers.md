@@ -393,3 +393,105 @@ couldnt reload or backfill the past, would have to call it every day and never m
 the test swaps sleep for a fake
 
 tested: month list, file names, retry decision and waits, fetch with a fake session, saved responses in tests/fixtures. real api call is not tested, it would be slow, hit the rate limit and fail for reasons outside the code *(AI draft)*
+
+## Project 3
+
+### Proving a test works *(AI draft)*
+
+I commented out the `qualify` line in `stg_rates`, so the 24 duplicate dates came back, and ran
+`dbt build`:
+
+- `unique_stg_rates_rate_date` failed with 24 rows, one per duplicate date.
+- 14 nodes downstream were skipped: `int_invoice_rates`, `fct_invoice`, their tests, and the two
+  revenue checks. dbt does not build on top of a failed test.
+- Result: `PASS=50 WARN=0 ERROR=1 SKIP=14`.
+
+After putting the line back, `dbt build` gave `PASS=65 ERROR=0`. The test is real: it fails when
+the problem it guards against is there.
+
+### P1 questions 4 to 6 on the marts
+
+`sql/p3/` reruns them on `fct_invoice`, `fct_invoice_line` and `dim_track`. The numbers match P1:
+revenue per year 449.46 / 481.45 / 469.58 / 477.53 / 450.58, top artist Iron Maiden 138.60, top
+genre Rock 826.65. Revenue per year in euros: 323.43 / 362.16 / 336.32 / 371.79 / 339.83.
+
+## V2-6 to V2-8 *(AI draft)*
+
+### When is the parent-child form better, and when the flattened form?
+
+parent-child is better for storing and changing the tree: one row per node, any depth, a move is one
+changed parent_id, and the snapshot can track it. flattened is better for reading and reporting:
+one column per level, so revenue by level 2 is a plain group by, no recursion. we keep parent-child
+as the source (seed) and build the flattened form from it (dim_genre).
+
+### Taxonomy totals
+
+Every level of the taxonomy adds up to $2,328.60, as it was and restated. Level 2: Rock 1,361.25,
+Latin & World 439.56, Screen 240.69, Jazz & Blues 139.59, Pop & Urban 106.92, Classical 40.59.
+
+### Change drill: Science Fiction (18) + Sci Fi & Fantasy (20) → Science Fiction & Fantasy (201)
+
+| Year | 18 + 20 as it was | 201 restated |
+|---|---|---|
+| 2010 | 13.93 | 13.93 |
+| 2011 | 21.89 | 21.89 |
+| 2012 | 13.93 | 13.93 |
+| 2013 | 1.99 | 1.99 |
+
+No sci-fi sales in 2009. The snapshot holds both versions of 18 and 20 (active, then retired) and
+the new node 201.
+
+## V2-4 and V2-5 *(AI draft)*
+
+### What happened with MusicBrainz
+
+most requests got 503 with retry-after 1 and x-ratelimit-zone: global, so the whole service was busy,
+not us. waiting 1 s as told failed 8 times in a row, so the script now waits 5, 10, 20, 40, 60 s
+after a 503. it keeps one file per artist and skips those on the next run, so every stopped run
+kept its work and the next one went on from there.
+
+### Entity resolution: why precision first
+
+between jaro-winkler 0.88 and 0.95, 19 of the 20 pairs I read were different artists (Christopher
+O'Riley vs Christopher Coe) or a combined credit vs one member (Berliner Philharmoniker & Hans Rosbaud
+vs Berliner Philharmoniker). merging them would add one artist's revenue to another and nobody would
+notice. a missed match only leaves a gap that review can close later.
+
+### What the uniqueness test caught
+
+the first build failed the test "one source ID, one canonical ID" with 2 rows: Spotify's "Santana" and
+"R.E.M." appeared several times, because 9 Chinook Santana records (Santana Feat. ...) all matched it.
+they all pointed at the same canonical artist, so it was duplicates, not a wrong merge: map_artist now
+keeps one row per source record.
+
+## Project 3: questions *(AI draft)*
+
+Say each one back in your own words to close the tracker row.
+
+### 1. Grain of fct_invoice
+
+one row is one invoice. 412 rows, key invoice_id. revenue comes from total_usd here, never after a join to the lines.
+
+### 2. Grain of fct_invoice_line
+
+one row is one track on one invoice. 2,240 rows, key invoice_line_id. use it for anything about tracks: genre, artist.
+
+### 3. Grain of dim_customer
+
+one row is one version of one customer. 59 rows, 61 after the second load, key customer_key. customer_id is not unique any more, so join on is_current or on the date range.
+
+### 4. Grain of dim_track
+
+one row is one track, with its album, artist, genre and media type already joined. 3,503 rows, key track_id.
+
+### 5. Grain of dim_date
+
+one row is one calendar day from 2009 to 2013, whether anything was sold or not. 1,826 rows (5 x 365 + 29 Feb 2012), key date_day.
+
+### 6. source() vs ref()
+
+source() points at a table dbt did not build: raw, loaded by our scripts. ref() points at a model dbt builds. dbt reads the ref()s to know the build order, and source() lets it show where raw data comes in.
+
+### 7. Views vs tables
+
+a view is a saved query, nothing is stored, it runs again every time it is read. a table stores the result. staging is views because it is cheap and always up to date with raw; marts are tables because people query them a lot and they should be fast.

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: map_artist
+    description: Every source record of an artist and its canonical artist ID. Rules in docs/entity-resolution.md.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [source_system, source_id]
+    columns:
+      - name: canonical_artist_id
+        data_tests: [not_null]
+      - name: match_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['source', 'exact', 'exact_top_score', 'fuzzy', 'review']
+
+  - name: dim_artist_canonical
+    description: The golden record, one row per real artist.
+    columns:
+      - name: canonical_artist_id
+        data_tests: [unique, not_null]
+
+  - name: rpt_artist_review_queue
+    description: Uncertain pairs waiting for a person's decision.
+
+  - name: rpt_artist_match_rate
+    description: Chinook artists matched per source and method.
