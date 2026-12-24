@@ -56,4 +56,23 @@ ID, and a canonical artist has at most one MBID.
 
 ## Match rates
 
-MATCH_RATES_PENDING
+From `rpt_artist_match_rate`, 24 Dec 2026, out of 275 Chinook artists:
+
+| Source | Method | Artists | Share |
+| --- | --- | --- | --- |
+| Spotify | exact | 140 | 50.9% |
+| Spotify | fuzzy | 1 | 0.4% |
+| Spotify | review | 1 | 0.4% |
+| **Spotify** | **any** | **142** | **51.6%** |
+| MusicBrainz | exact | 159 | 57.8% |
+| MusicBrainz | exact_top_score | 27 | 9.8% |
+| **MusicBrainz** | **any** | **186** | **67.6%** |
+
+The 275 records form 265 canonical artists: 186 have an MBID, 132 have at least one Spotify name,
+and 126 are linked in all three sources.
+
+Still waiting for review (`rpt_artist_review_queue`): 29 Spotify pairs (29 artists) and 15
+MusicBrainz pairs (6 artists: Passengers, BackBeat, The Office, Xis, Los Hermanos, Jorge Ben).
+
+Most misses are combined credits ("Orchestra & Conductor"): they are one entity in Chinook but
+two in the other sources, and the rules never split them on purpose.
