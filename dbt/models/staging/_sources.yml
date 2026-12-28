@@ -22,3 +22,8 @@ sources:
         description: Spotify Tracks Dataset, unchanged, all text. Learning use only; never publish rows.
       - name: musicbrainz_artist_search
         description: One MusicBrainz search response per Chinook artist, unchanged JSON.
+      - name: public_holidays
+        description: >
+          One Nager.Date response per year and country (2008 to 2013, 23 countries; no India),
+          unchanged JSON. A list can hold an observed date just outside its year, and the same
+          holiday can appear twice in one list (once per group of regions).

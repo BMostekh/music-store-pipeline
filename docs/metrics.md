@@ -16,6 +16,7 @@ Owner of all metrics: the repository owner.
 | Rounding | Exact: amounts are `DECIMAL(10,2)`, sums need no rounding |
 | Source columns | `raw.Invoice.Total`; `raw.InvoiceLine.UnitPrice`, `raw.InvoiceLine.Quantity` |
 | Watch out | Never `sum(Invoice.Total)` after joining `InvoiceLine`: fan-out gives $20,848.62 |
+| In the marts | `fct_invoice.revenue_usd` (`total_usd` in the deprecated version 1); `fct_invoice_line.line_total_usd`; `gold_weekly_genre_country.revenue_usd` |
 | Used by | P1 questions 3, 4, 5, 6, 8, 10, 11, 13 |
 
 ## Revenue (EUR)
@@ -30,6 +31,7 @@ Owner of all metrics: the repository owner.
 | Expected | **€1,733.53** over all 412 invoices (week 2 checks this) |
 | Source columns | `raw.Invoice.Total`, `raw.Invoice.InvoiceDate`, `raw.rates.date`, `raw.rates.rate` |
 | Watch out | `raw.rates` has 24 duplicate dates (same rate twice): deduplicate before joining, or the join fans out |
+| In the marts | `fct_invoice.revenue_eur` (`total_eur` in version 1). The weekly table rounds per cell instead: see below |
 
 ## Number of invoices
 
@@ -70,3 +72,24 @@ Owner of all metrics: the repository owner.
 | Formula | `count(DISTINCT CustomerId)`. Always DISTINCT after joining invoices: each customer has several |
 | Expected | **59** customers, all with at least one invoice |
 | Used by | P1 questions 2, 8 |
+
+## Revenue (EUR) in the weekly table
+
+| | |
+| --- | --- |
+| Meaning | Euro revenue for one week, top-level genre and country |
+| Formula | Each line: `line_total_usd / usd_per_eur`, with its invoice's rate. Summed per cell, then rounded to cents **per cell** |
+| Why not per invoice | One invoice can hold lines of several genres, so its rounded euro total cannot be split across cells exactly |
+| Expected | **€1,733.59** over all cells, 6 cents from €1,733.53. Allowed gap: €1.00 (`assert_weekly_euros_within_tolerance`, warn) |
+| Model | `gold_weekly_genre_country.revenue_eur` |
+
+## Public holidays in a week
+
+| | |
+| --- | --- |
+| Meaning | How many days of the week were national public holidays in the billing country |
+| Formula | `count(DISTINCT holiday_date)` of holidays with `is_national` in the ISO week (Monday to Sunday) |
+| Whose day | The country's own calendar: holiday dates have no time and no time zone |
+| Unknown | `NULL`, with `holidays_known = false`, where no source covers the country (India). Never 0 |
+| Source | Nager.Date (`docs/sources/nager-date.md`), `stg_public_holidays` |
+| Model | `gold_weekly_genre_country.public_holiday_count` |

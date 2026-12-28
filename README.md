@@ -64,7 +64,15 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
    duckdb -bail data/music.duckdb < scripts/load_musicbrainz.sql
    ```
 
-7. Build the star schema with dbt (models, snapshots, seeds and tests in one command):
+7. Download the public holidays (Nager.Date, 138 small requests, about a minute) and load them.
+   Safe to rerun: each file is replaced.
+
+   ```
+   .venv/bin/python scripts/ingest_holidays.py 2008 2013
+   duckdb -bail data/music.duckdb < scripts/load_holidays.sql
+   ```
+
+8. Build the star schema with dbt (models, snapshots, seeds and tests in one command):
 
    ```
    cd dbt
@@ -75,13 +83,18 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
    Expect ERROR=0. `fct_invoice` has 412 rows, $2,328.60 and €1,733.53.
    To see the customer history work, run `duckdb data/music.duckdb < scripts/simulate_second_load.sql`
    from the repository root, then `dbt build` again: `dim_customer` goes from 59 to 61 rows.
+   Three warnings are expected (`docs/quality.md`): 1 Spotify row in quarantine, 157 tracks with
+   tempo 0, 978 tracks without a composer. Every check result is stored in
+   `analytics_audit.check_results`.
 
 ## Contents
 
 - `scripts/`: loading (`load_chinook.sql`, `ingest_rates.py`, `load_rates.py`), the API contract
   (`rates_contract.py`) and the raw-layer profile (`profile_raw.sql`)
 - `sql/p1/`: the project 1 queries
-- `dbt/`: the star schema (project 3), the genre taxonomy and the artist matching;
+- `scripts/ingest_holidays.py`, `scripts/load_holidays.sql`: public holidays (Nager.Date)
+- `dbt/`: the star schema (project 3), the genre taxonomy, the artist matching, model-ready
+  Gold (`models/marts/model_ready/`), contracts and quality checks;
   `sql/p3/`: P1 questions 4 to 6 rerun on it
 - `tests/`: pytest tests and saved API responses in `tests/fixtures/`
 - `practice/`: small practice tables for the SQL exercises
@@ -91,10 +104,13 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
 
 - [CLAUDE.md](CLAUDE.md): the key rules, on one page
 - [docs/source-model.md](docs/source-model.md): the source tables and how they relate
-- [docs/sources/](docs/sources/): one page per source ([Chinook](docs/sources/chinook.md), [Frankfurter](docs/sources/frankfurter.md), [Spotify](docs/sources/spotify.md), [MusicBrainz](docs/sources/musicbrainz.md))
+- [docs/sources/](docs/sources/): one page per source ([Chinook](docs/sources/chinook.md), [Frankfurter](docs/sources/frankfurter.md), [Spotify](docs/sources/spotify.md), [MusicBrainz](docs/sources/musicbrainz.md), [Nager.Date](docs/sources/nager-date.md))
 - [docs/design.md](docs/design.md): the star schema, its grain and what it cannot answer
 - [docs/entity-resolution.md](docs/entity-resolution.md), [docs/ontology.md](docs/ontology.md): artist matching; relationships and their rules
 - [docs/metrics.md](docs/metrics.md): metric definitions, including the euro rule
+- [docs/contracts.md](docs/contracts.md): data contracts, versions and the change policy
+- [docs/quality.md](docs/quality.md): checks, severities (block, quarantine, warn) and the results table
+- [docs/consolidation.md](docs/consolidation.md): bringing two lakes into one lakehouse, and the platform choice
 - [docs/glossary.md](docs/glossary.md), [docs/naming.md](docs/naming.md)
 - [docs/decisions.md](docs/decisions.md): decisions and what they cost
 - [docs/limitations.md](docs/limitations.md): what the pipeline does not handle yet

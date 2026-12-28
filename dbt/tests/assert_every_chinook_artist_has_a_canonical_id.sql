@@ -1,3 +1,4 @@
+{{ config(meta={'check_kind': 'completeness'}) }}
 -- Every Chinook artist has exactly one canonical ID in map_artist.
 select a.artist_id, count(m.canonical_artist_id) as canonical_ids
 from {{ ref('stg_artists') }} as a

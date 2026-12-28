@@ -29,3 +29,13 @@ models:
 seeds:
   music_store:
     +schema: seeds
+
+# Quality checks: dbt tests. Each has a severity level (block, quarantine, warn) and a kind;
+# every result is stored in analytics_audit.check_results (macros/log_check_results.sql).
+data_tests:
+  music_store:
+    ontology:
+      +meta: {check_kind: semantic}
+
+on-run-end:
+  - "{{ log_check_results(results) }}"
