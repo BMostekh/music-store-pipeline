@@ -3,7 +3,10 @@ version: 2
 sources:
   - name: raw
     description: Data as it arrived, loaded by scripts/load_chinook.sql and scripts/load_rates.py. Never changed by dbt.
-    schema: raw
+    # DuckDB: schema raw in the database file. Databricks (P4): workspace.music_raw,
+    # loaded by scripts/databricks_load.sql.
+    database: "{{ env_var('MUSIC_RAW_CATALOG', 'workspace') if target.type == 'databricks' else target.database }}"
+    schema: "{{ env_var('MUSIC_RAW_SCHEMA', 'music_raw') if target.type == 'databricks' else 'raw' }}"
     tables:
       - name: Album
       - name: Artist

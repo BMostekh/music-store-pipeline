@@ -1,0 +1,15 @@
+selectors:
+  - name: portable
+    description: >
+      Everything built only from the ten raw tables (Chinook and rates): what runs on
+      Databricks in P4. Leaves out the models that need Spotify (licence: it never leaves the
+      laptop), MusicBrainz, the holidays or the load manifest, which exist on DuckDB only.
+    definition:
+      union:
+        - method: fqn
+          value: "*"
+        - exclude:
+            - {method: source, value: raw.spotify_tracks, children: true}
+            - {method: source, value: raw.musicbrainz_artist_search, children: true}
+            - {method: source, value: raw.public_holidays, children: true}
+            - {method: source, value: raw.load_manifest, children: true}

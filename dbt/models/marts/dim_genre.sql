@@ -9,7 +9,7 @@ select
     status,
     depth,
     {% for k in range(1, 5) %}
-    id_path[least({{ k }}, len(id_path))]   as level_{{ k }}_id,
-    name_path[least({{ k }}, len(name_path))] as level_{{ k }}_name{{ "," if not loop.last }}
+    {{ array_at('id_path', 'least(' ~ k ~ ', ' ~ array_len('id_path') ~ ')') }}     as level_{{ k }}_id,
+    {{ array_at('name_path', 'least(' ~ k ~ ', ' ~ array_len('name_path') ~ ')') }} as level_{{ k }}_name{{ "," if not loop.last }}
     {% endfor %}
 from {{ ref('int_genre_paths') }}

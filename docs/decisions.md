@@ -164,5 +164,16 @@ Each decision: the problem, the options, the choice, why, and what we gave up.
   the raw files moved first (`docs/consolidation.md`).
 - **Why:** Gold is read in SQL and in Python (features, a model); Delta serves both without a copy
   and keeps history and a change feed.
-- **Gave up:** a warehouse's simpler SQL-only operation and its cost controls; P4 still practises
-  warehouse loading on Snowflake.
+- **Gave up:** a warehouse's simpler SQL-only operation and its cost controls. (P4 was planned on
+  Snowflake; it now runs on Databricks, decision 23.)
+
+## 23. P4 runs on Databricks Free Edition, not on a Snowflake trial
+- **Problem:** the plan's P4 needs a Snowflake trial; the earlier one has run out.
+- **Choice:** the same steps on the Databricks Free Edition workspace: a volume and `COPY INTO`
+  instead of a stage, a service principal with OAuth instead of a role and a key pair, schemas in
+  the existing `workspace` catalog (Free Edition creates catalogs only in the UI), and dbt models
+  made portable with small macros (`dbt/macros/portable.sql`).
+- **Why:** it costs nothing, does not expire, and Gold's long-term home is the lakehouse anyway
+  (decision 22). The checkpoints and numbers stay the same.
+- **Gave up:** practice with warehouse sizing, auto-suspend, resource monitors, Snowflake roles
+  and key pairs (`docs/databricks.md`, last section); and the four sources that stay on DuckDB.

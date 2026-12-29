@@ -87,6 +87,11 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
    tempo 0, 978 tracks without a composer. Every check result is stored in
    `analytics_audit.check_results`.
 
+9. Optional, P4: run the same project on Databricks (Free Edition). Setup once with
+   `bash scripts/databricks_setup.sh`, then load and build as described in
+   [docs/databricks.md](docs/databricks.md). `bash scripts/compare_targets.sh` checks that both
+   engines give the same numbers.
+
 ## Contents
 
 - `scripts/`: loading (`load_chinook.sql`, `ingest_rates.py`, `load_rates.py`), the API contract
@@ -98,6 +103,7 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
   `sql/p3/`: P1 questions 4 to 6 rerun on it
 - `tests/`: pytest tests and saved API responses in `tests/fixtures/`
 - `practice/`: small practice tables for the SQL exercises
+- `scripts/databricks_*`, `scripts/export_raw_csv.sh`, `scripts/compare_targets.*`: the Databricks run (P4)
 - `notes/answers.md`: query results and answers
 
 ## Documentation
@@ -111,6 +117,7 @@ You need the [DuckDB CLI](https://duckdb.org/docs/installation/), Python 3.12 an
 - [docs/contracts.md](docs/contracts.md): data contracts, versions and the change policy
 - [docs/quality.md](docs/quality.md): checks, severities (block, quarantine, warn) and the results table
 - [docs/consolidation.md](docs/consolidation.md): bringing two lakes into one lakehouse, and the platform choice
+- [docs/databricks.md](docs/databricks.md): running on Databricks (P4): layout, rights, the load, dialect differences, results
 - [docs/glossary.md](docs/glossary.md), [docs/naming.md](docs/naming.md)
 - [docs/decisions.md](docs/decisions.md): decisions and what they cost
 - [docs/limitations.md](docs/limitations.md): what the pipeline does not handle yet

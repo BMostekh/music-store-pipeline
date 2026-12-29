@@ -30,20 +30,24 @@
         {% do models.append(n.split('.')[2:] | join('.')) %}
       {% endfor %}
       {% set message = (res.message or '') | string | replace("'", "''") %}
+      {% if target.type == 'databricks' %}{% set message = message | replace("\\", "\\\\") %}{% endif %}
       {% do rows.append(
-          "('" ~ invocation_id ~ "', '" ~ run_started_at.isoformat() ~ "'::timestamptz, '"
+          "('" ~ invocation_id ~ "', cast('" ~ run_started_at.isoformat() ~ "' as " ~ timestamp_tz_type() ~ "), '"
           ~ node.name ~ "', '" ~ (models | join(', ')) ~ "', '" ~ kind ~ "', '" ~ level ~ "', '"
           ~ res.status ~ "', " ~ (res.failures if res.failures is not none else 'null') ~ ", '"
           ~ message[:500] ~ "')") %}
     {% endfor %}
     {% if rows %}
       {% set audit = target.schema ~ '_audit' %}
-      {% do run_query('create schema if not exists ' ~ audit) %}
+      {# On Databricks the schema comes from scripts/databricks_setup.sql: dbt may not create schemas. #}
+      {% if not adapter.check_schema_exists(target.database, audit) %}
+        {% do run_query('create schema if not exists ' ~ audit) %}
+      {% endif %}
       {% do run_query(
           'create table if not exists ' ~ audit ~ '.check_results ('
-          ~ 'run_id varchar, checked_at timestamptz, check_name varchar, models varchar, '
-          ~ 'check_kind varchar, severity_level varchar, status varchar, rows_failed integer, '
-          ~ 'message varchar)') %}
+          ~ 'run_id string, checked_at ' ~ timestamp_tz_type() ~ ', check_name string, models string, '
+          ~ 'check_kind string, severity_level string, status string, rows_failed integer, '
+          ~ 'message string)') %}
       {% do run_query('insert into ' ~ audit ~ '.check_results values ' ~ (rows | join(',\n'))) %}
       {{ log('check_results: ' ~ rows | length ~ ' checks stored in ' ~ audit ~ '.check_results', info=true) }}
     {% endif %}

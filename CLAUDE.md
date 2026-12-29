@@ -38,4 +38,6 @@ duckdb data/music.duckdb < scripts/profile_raw.sql          # checks on raw
 - Contracts and versions: `docs/contracts.md`; checks and severities: `docs/quality.md`
 - Why things are the way they are: `docs/decisions.md`
 - What it does not handle yet: `docs/limitations.md`
+- Running on Databricks (P4): `docs/databricks.md`. Secrets only in `.env`; never print them.
+  dbt there runs as the service principal `music-transformer`, with `--selector portable`
 - Tables and relationships: `docs/source-model.md`

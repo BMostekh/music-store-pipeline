@@ -4,3 +4,4 @@ pytest
 pydantic
 dbt-core==1.12.8
 dbt-duckdb==1.11.1
+dbt-databricks==1.13.2

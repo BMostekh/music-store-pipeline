@@ -66,3 +66,12 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['nager', 'none']
+  - name: expected_raw_counts
+    description: >
+      The row count every raw table must have after a clean load (P4 checkpoint 1), used by the
+      test assert_raw_counts_match on both targets.
+    columns:
+      - name: table_name
+        data_tests: [unique, not_null]
+      - name: expected_rows
+        data_tests: [not_null]

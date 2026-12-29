@@ -46,7 +46,7 @@ models:
           - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
       - name: billing_country
         description: Country from the invoice's billing address, as written in Chinook.
-        data_type: varchar
+        data_type: string
       - name: line_count
         description: Number of invoice lines.
         data_type: bigint

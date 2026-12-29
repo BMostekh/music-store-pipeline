@@ -56,7 +56,7 @@ select
     cast(sum(revenue_usd) over to_date as decimal(10, 2))                   as revenue_to_date_usd,
     cast(sum(invoice_count) over to_date as integer)                        as invoices_to_date,
     max(last_invoice_date) over to_date                                     as last_invoice_date,
-    datediff('day', max(last_invoice_date) over to_date, week_end)          as days_since_last_invoice
+    {{ dbt.datediff('max(last_invoice_date) over to_date', 'week_end', 'day') }}          as days_since_last_invoice
 from grid
 window
     last_12 as (partition by customer_id order by week_start rows between 11 preceding and current row),

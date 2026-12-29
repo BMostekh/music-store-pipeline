@@ -5,5 +5,5 @@ select
     artist_id,
     artist_name,
     name_normalized,
-    'ca_' || lpad(cast(min(artist_id) over (partition by name_normalized) as varchar), 4, '0') as canonical_artist_id
+    'ca_' || lpad(cast(min(artist_id) over (partition by name_normalized) as string), 4, '0') as canonical_artist_id
 from {{ ref('stg_artists_normalized') }}

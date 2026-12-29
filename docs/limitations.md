@@ -68,3 +68,14 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 | Check results live in the DuckDB file | A fresh build loses the quality history | Write them to a shared store once there is one (week 4) |
 | The contract is checked locally only | A breaking change without a version bump fails only if someone runs dbt | CI on every pull request (week 4, V2-17) |
 | Features cover a few columns | Revenue and invoice counts only; no customer attributes (they change over time) | Add as-of joins to `dim_customer` when a model needs them |
+
+## Databricks (P4)
+
+| Limitation | What it means | Plan |
+|---|---|---|
+| Only the portable part runs there | Spotify (licence), MusicBrainz, holidays and the manifest stay on DuckDB, with every model built from them | Move the public sources one at a time (`docs/consolidation.md`) |
+| The raw files go through a CSV export | Databricks loads a copy made by DuckDB, not the original SQLite file and JSON responses | Load the original files into a volume |
+| `_file_hash` is not set on Databricks | The volume gives no hash; the file name and run ID remain | Hash the files before upload |
+| Two engines, kept equal by hand | A dialect difference can break one target only | Run `dbt build` and `compare_targets.sh` on both in CI (week 4) |
+| You cannot read the transformer's tables | Checks on Databricks run as the transformer | Grant `SELECT` on the marts to a reader group |
+| One OAuth secret, never rotated | If it leaks, someone can read raw and change the dbt schemas until it is deleted | Rotate it on a schedule |

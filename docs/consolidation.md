@@ -85,8 +85,8 @@ deleted until then, and the raw files are kept in both places.
 (the feature table and a forecasting model). A lakehouse serves both from the same Delta tables
 without a copy, keeps the raw JSON next to the tables, and gives change data feed for the entity
 changes in V2-12. **Given up:** Snowflake's simpler SQL-only operations, and features such as
-resource monitors that Free Edition does not offer. P4 still runs on Snowflake to learn
-warehouse loading; Gold's long-term home is the lakehouse.
+resource monitors that Free Edition does not offer. P4 runs on Databricks too (decision 23), so
+its load is already the first step of this migration.
 
 ## Explain it in two minutes
 
