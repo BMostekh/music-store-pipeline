@@ -51,3 +51,18 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['match', 'no_match']
+  - name: country_codes
+    description: >
+      The 24 billing countries in Chinook, with their ISO code and where their holidays come from.
+      holiday_source 'none' means no source has the country: Nager.Date does not cover India.
+    columns:
+      - name: country_name
+        description: As written in Invoice.BillingCountry.
+        data_tests: [unique, not_null]
+      - name: iso2
+        data_tests: [unique, not_null]
+      - name: holiday_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['nager', 'none']

@@ -3,7 +3,7 @@
 with totals as (
     select
         (select round(sum(Total), 2) from {{ source('raw', 'Invoice') }}) as raw_total,
-        (select round(sum(total_usd), 2) from {{ ref('fct_invoice') }}) as invoice_total,
+        (select round(sum(revenue_usd), 2) from {{ ref('fct_invoice') }}) as invoice_total,
         (select round(sum(line_total_usd), 2) from {{ ref('fct_invoice_line') }}) as line_total
 )
 select *

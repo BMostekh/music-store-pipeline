@@ -57,3 +57,14 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 | The MusicBrainz lookup is slow when the service is busy | 503 for most requests; a full run can take over an hour | Run it on a schedule, resuming (week 4) |
 | Only 20 uncertain artist pairs were read | The rest of the review queue stays unmatched | Read the queue in batches |
 
+## Contracts, quality and model-ready data (week 3)
+
+| Limitation | What it means | Plan |
+|---|---|---|
+| No holidays for India | `public_holiday_count` is NULL for India in the weekly table | Find a second source, or accept |
+| Holidays as known today | Nager.Date may show a holiday for years before it existed | Accept for learning |
+| Weekly euros are rounded per cell | Total €1,733.59 against €1,733.53 per invoice | A largest-remainder split of each invoice's euros over its lines |
+| Version 1 of `fct_invoice` is kept by hand | Nothing removes it on 2027-03-31; dbt only warns | A CI check on deprecation dates (week 4) |
+| Check results live in the DuckDB file | A fresh build loses the quality history | Write them to a shared store once there is one (week 4) |
+| The contract is checked locally only | A breaking change without a version bump fails only if someone runs dbt | CI on every pull request (week 4, V2-17) |
+| Features cover a few columns | Revenue and invoice counts only; no customer attributes (they change over time) | Add as-of joins to `dim_customer` when a model needs them |

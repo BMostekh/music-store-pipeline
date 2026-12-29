@@ -18,14 +18,16 @@ The grain is what one row means. Every count and sum depends on it.
 
 | Table | One row is | Rows | Key |
 |---|---|---|---|
-| `fct_invoice` | one invoice | 412 | `invoice_id` |
+| `fct_invoice` | one invoice (contract 2.0.0; version 1 is a view, `fct_invoice_v1`) | 412 | `invoice_id` |
 | `fct_invoice_line` | one track on one invoice | 2,240 | `invoice_line_id` |
 | `dim_customer` | one version of one customer | 59, then 61 after the second load | `customer_key` |
 | `dim_track` | one track, with its album, artist, genre and media type | 3,503 | `track_id` |
 | `dim_date` | one calendar day, 2009 to 2013 | 1,826 | `date_day` |
+| `gold_weekly_genre_country` | one ISO week, top-level genre and country, every combination | 37,584 (261 x 6 x 24) | `week_start, genre_id, country_code` |
+| `feat_customer_week` | one customer and ISO week | 15,399 (59 x 261) | `customer_id, week_start` |
 
 Rules that follow from the grain:
-- Revenue comes from `fct_invoice.total_usd` or from `fct_invoice_line.line_total_usd`, never from
+- Revenue comes from `fct_invoice.revenue_usd` or from `fct_invoice_line.line_total_usd`, never from
   `fct_invoice` after a join to the lines: that repeats each invoice once per line.
 - `dim_customer` has several rows per customer. Join it on `is_current` for "where the customer is
   now", or on `customer_id` and the date range for "where they were then". A join on
@@ -70,3 +72,18 @@ Rules that follow from the grain:
 Sum `rpt_genre_revenue_year` within one level only: summing across levels counts the same
 revenue up to 4 times.
 
+## Model-ready Gold (V2-11)
+
+- `gold_weekly_genre_country` is a **complete grid**: every ISO week of 2009 to 2013 (from
+  2008-12-29, the Monday of 2009-W01, to the week of 2013-12-23) for each of the 6 top-level genres
+  and 24 countries, with zeros where nothing was sold. A model cannot learn from a gap, and a
+  missing row is not the same as a zero. `assert_weekly_grid_is_complete` counts the expected size
+  from the sources; `assert_weekly_revenue_reconciles` checks $2,328.60.
+- Genres are **restated** (today's taxonomy), so the series has no break at the genre merge.
+- `invoice_count` does not add up across genres: an invoice with lines in two genres counts in both.
+- `feat_customer_week` is **point-in-time correct**: every feature is a window over the same
+  customer's earlier weeks, so a row never sees an invoice after its `as_of_date`.
+  `assert_no_feature_uses_a_later_invoice` recomputes every feature from `fct_invoice` with a date
+  filter. Changing one window to look at the whole history made it fail on 13,550 rows.
+
+Contracts: `docs/contracts.md`. Checks and severities: `docs/quality.md`.
