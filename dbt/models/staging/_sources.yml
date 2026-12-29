@@ -3,7 +3,10 @@ version: 2
 sources:
   - name: raw
     description: Data as it arrived, loaded by scripts/load_chinook.sql and scripts/load_rates.py. Never changed by dbt.
-    schema: raw
+    # DuckDB: schema raw in the database file. Databricks (P4): workspace.music_raw,
+    # loaded by scripts/databricks_load.sql.
+    database: "{{ env_var('MUSIC_RAW_CATALOG', 'workspace') if target.type == 'databricks' else target.database }}"
+    schema: "{{ env_var('MUSIC_RAW_SCHEMA', 'music_raw') if target.type == 'databricks' else 'raw' }}"
     tables:
       - name: Album
       - name: Artist
@@ -22,3 +25,8 @@ sources:
         description: Spotify Tracks Dataset, unchanged, all text. Learning use only; never publish rows.
       - name: musicbrainz_artist_search
         description: One MusicBrainz search response per Chinook artist, unchanged JSON.
+      - name: public_holidays
+        description: >
+          One Nager.Date response per year and country (2008 to 2013, 23 countries; no India),
+          unchanged JSON. A list can hold an observed date just outside its year, and the same
+          holiday can appear twice in one list (once per group of regions).

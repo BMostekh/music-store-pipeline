@@ -57,3 +57,25 @@ Read this before trusting a number from `raw`. Decisions behind these are in `do
 | The MusicBrainz lookup is slow when the service is busy | 503 for most requests; a full run can take over an hour | Run it on a schedule, resuming (week 4) |
 | Only 20 uncertain artist pairs were read | The rest of the review queue stays unmatched | Read the queue in batches |
 
+## Contracts, quality and model-ready data (week 3)
+
+| Limitation | What it means | Plan |
+|---|---|---|
+| No holidays for India | `public_holiday_count` is NULL for India in the weekly table | Find a second source, or accept |
+| Holidays as known today | Nager.Date may show a holiday for years before it existed | Accept for learning |
+| Weekly euros are rounded per cell | Total €1,733.59 against €1,733.53 per invoice | A largest-remainder split of each invoice's euros over its lines |
+| Version 1 of `fct_invoice` is kept by hand | Nothing removes it on 2027-03-31; dbt only warns | A CI check on deprecation dates (week 4) |
+| Check results live in the DuckDB file | A fresh build loses the quality history | Write them to a shared store once there is one (week 4) |
+| The contract is checked locally only | A breaking change without a version bump fails only if someone runs dbt | CI on every pull request (week 4, V2-17) |
+| Features cover a few columns | Revenue and invoice counts only; no customer attributes (they change over time) | Add as-of joins to `dim_customer` when a model needs them |
+
+## Databricks (P4)
+
+| Limitation | What it means | Plan |
+|---|---|---|
+| Only the portable part runs there | Spotify (licence), MusicBrainz, holidays and the manifest stay on DuckDB, with every model built from them | Move the public sources one at a time (`docs/consolidation.md`) |
+| The raw files go through a CSV export | Databricks loads a copy made by DuckDB, not the original SQLite file and JSON responses | Load the original files into a volume |
+| `_file_hash` is not set on Databricks | The volume gives no hash; the file name and run ID remain | Hash the files before upload |
+| Two engines, kept equal by hand | A dialect difference can break one target only | Run `dbt build` and `compare_targets.sh` on both in CI (week 4) |
+| You cannot read the transformer's tables | Checks on Databricks run as the transformer | Grant `SELECT` on the marts to a reader group |
+| One OAuth secret, never rotated | If it leaks, someone can read raw and change the dbt schemas until it is deleted | Rotate it on a schedule |

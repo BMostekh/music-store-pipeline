@@ -1,0 +1,36 @@
+version: 2
+
+# The consumers of the contracted tables, written down so that dbt knows them too:
+# `dbt ls --select +exposure:weekly_api` lists everything a consumer depends on, and
+# the impact analysis in week 4 (V2-14) starts from these.
+exposures:
+  - name: p3_revenue_queries
+    label: P3 revenue queries
+    type: analysis
+    maturity: medium
+    url: https://github.com/BMostekh/music-store-pipeline/tree/main/sql/p3
+    description: The queries in sql/p3 that answer the P1 questions on the marts.
+    depends_on:
+      - ref('fct_invoice')
+      - ref('fct_invoice_line')
+      - ref('dim_track')
+    owner: {name: BMostekh}
+
+  - name: weekly_forecast
+    label: Weekly revenue forecast (planned)
+    type: ml
+    maturity: low
+    description: A model that forecasts next week's revenue per genre and country. Not built yet.
+    depends_on:
+      - ref('gold_weekly_genre_country')
+      - ref('feat_customer_week')
+    owner: {name: BMostekh}
+
+  - name: weekly_api
+    label: Weekly table API (planned, V2-18)
+    type: application
+    maturity: low
+    description: A FastAPI endpoint that serves the weekly table for one genre and country. Not built yet.
+    depends_on:
+      - ref('gold_weekly_genre_country')
+    owner: {name: BMostekh}

@@ -5,27 +5,86 @@ models:
     description: >
       One row per invoice. Revenue in dollars and in euros, converted with the last
       ECB rate on or before the invoice date and rounded per invoice (docs/metrics.md).
+      A data contract: the schema is enforced, and the rest is in meta and docs/contracts.md.
+    latest_version: 2
+    config:
+      contract: {enforced: true}
+      meta:
+        contract_version: "2.0.0"
+        owner: BMostekh (repository owner)
+        consumers:
+          - int_line_genre (and through it rpt_genre_revenue_year)
+          - gold_weekly_genre_country
+          - feat_customer_week
+          - sql/p3/04_revenue_per_year.sql
+        guarantees:
+          unique_key: invoice_id
+          every_invoice_has_a_rate: true
+          reconciles_to: "raw.Invoice and fct_invoice_line, $2,328.60 for 412 invoices"
+          freshness: "rebuilt on every dbt run; the source ends on 2013-12-22 and does not grow"
+        change_policy: >
+          Semantic versioning. Major: a column removed or renamed, or a meaning changed;
+          published as a new model version, the old one kept as a view until its
+          deprecation date. Minor: a new optional column. Patch: a fix that keeps names and meaning.
     columns:
       - name: invoice_id
         description: Key. One row per invoice.
+        data_type: bigint
+        constraints: [{type: not_null}]
         data_tests: [unique, not_null]
       - name: customer_id
         description: The customer. Join to dim_customer on customer_id and is_current, or on the version valid at invoice_date, never on customer_id alone.
+        data_type: bigint
+        constraints: [{type: not_null}]
         data_tests: [not_null]
       - name: invoice_date
         description: Invoice date, no time zone.
+        data_type: date
+        constraints: [{type: not_null}]
         data_tests:
           - not_null
           - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
-      - name: total_usd
-        description: Invoice total in dollars.
+      - name: billing_country
+        description: Country from the invoice's billing address, as written in Chinook.
+        data_type: string
+      - name: line_count
+        description: Number of invoice lines.
+        data_type: bigint
+      - name: distinct_track_count
+        description: Number of different tracks on the invoice.
+        data_type: bigint
+      - name: revenue_usd
+        description: Invoice total in dollars (metric "revenue in dollars", docs/metrics.md).
+        data_type: decimal(10,2)
+        constraints: [{type: not_null}]
         data_tests: [not_null]
       - name: usd_per_eur
         description: The rate used, US dollars per euro.
+        data_type: decimal(10,4)
       - name: rate_date
         description: The date of the rate used; differs from invoice_date on weekends and holidays.
-      - name: total_eur
-        description: total_usd / usd_per_eur, rounded to cents per invoice.
+        data_type: date
+      - name: revenue_eur
+        description: revenue_usd / usd_per_eur, rounded to cents per invoice (metric "revenue in euros").
+        data_type: decimal(10,2)
+    versions:
+      - v: 2
+        config:
+          alias: fct_invoice  # the latest version keeps the plain table name
+      - v: 1
+        deprecation_date: 2027-03-31
+        config:
+          materialized: view
+          meta: {contract_version: "1.0.0"}
+        columns:
+          - include: all
+            exclude: [revenue_usd, revenue_eur]
+          - name: total_usd
+            description: Invoice total in dollars. Renamed revenue_usd in version 2.
+            data_type: decimal(10,2)
+          - name: total_eur
+            description: Invoice total in euros. Renamed revenue_eur in version 2.
+            data_type: decimal(10,2)
 
   - name: fct_invoice_line
     description: One row per invoice line, which is one track sold on one invoice.
@@ -54,6 +113,12 @@ models:
         data_tests: [unique, not_null]
       - name: artist_name
         description: The album's artist. For compilations this is not the performer (docs/limitations.md).
+      - name: composer
+        description: The composer, as written in Chinook. Missing for 978 tracks.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn  # a gap worth knowing about, not a reason to stop
 
   - name: dim_date
     description: One row per calendar day from 2009-01-01 to 2013-12-31, generated with date_spine.
@@ -97,3 +162,91 @@ models:
           - accepted_values:
               arguments:
                 values: ['part_of_album', 'performed_by', 'belongs_to_genre', 'child_of']
+
+  - name: gold_weekly_genre_country
+    description: >
+      Model-ready Gold. One row per ISO week, top-level genre and billing country, as a
+      complete grid (zeros where nothing was sold): 261 weeks x 6 genres x 24 countries.
+      A data contract, version 1.0.0 (docs/contracts.md).
+    config:
+      contract: {enforced: true}
+      meta:
+        contract_version: "1.0.0"
+        owner: BMostekh (repository owner)
+        consumers:
+          - planned weekly forecasting model (exposure weekly_forecast)
+          - planned API (V2-18, exposure weekly_api)
+        guarantees:
+          grain: "iso week x genre_id x country_code, every combination present"
+          reconciles_to: "fct_invoice revenue_usd, exactly; revenue_eur within EUR 1.00"
+          freshness: "rebuilt on every dbt run"
+        change_policy: Semantic versioning, as for fct_invoice.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [week_start, genre_id, country_code]
+    columns:
+      - name: week_start
+        description: Monday of the ISO week.
+        data_type: date
+        constraints: [{type: not_null}]
+      - name: week_end
+        description: Sunday of the ISO week.
+        data_type: date
+      - name: iso_year
+        description: ISO year of the week (2009-W01 starts on 2008-12-29).
+        data_type: integer
+      - name: iso_week
+        description: ISO week number, 1 to 53.
+        data_type: integer
+      - name: genre_id
+        description: Top-level genre (taxonomy level 2), restated under today's taxonomy.
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_genre'), field: node_id}}
+      - name: genre_name
+        description: Name of the top-level genre.
+        data_type: varchar
+      - name: country_name
+        description: Billing country as written in Chinook.
+        data_type: varchar
+      - name: country_code
+        description: ISO 3166-1 alpha-2 code (seed country_codes).
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: revenue_usd
+        description: Sum of invoice line totals in dollars. 0 where nothing was sold.
+        data_type: decimal(10,2)
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: revenue_eur
+        description: Lines converted with their invoice's rate, summed and rounded per cell.
+        data_type: decimal(10,2)
+        constraints: [{type: not_null}]
+      - name: invoice_count
+        description: Invoices with at least one line in this cell. Does not add up across genres.
+        data_type: integer
+        constraints: [{type: not_null}]
+      - name: holidays_known
+        description: False where no source covers the country's holidays (India).
+        data_type: boolean
+      - name: public_holiday_count
+        description: Distinct national public holiday dates in the week (Nager.Date). NULL when holidays_known is false.
+        data_type: integer
+
+  - name: feat_customer_week
+    description: >
+      Features per customer and ISO week, point-in-time correct: a row uses only invoices
+      dated on or before as_of_date. 59 customers x 261 weeks.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [customer_id, week_start]
+    columns:
+      - name: as_of_date
+        description: Sunday of the week. Nothing after this date may be used.
+      - name: revenue_last_12_weeks_usd
+        description: Dollars over this week and the 11 before it.
+      - name: days_since_last_invoice
+        description: Days from the last invoice on or before as_of_date to as_of_date. NULL before the first invoice.

@@ -121,3 +121,59 @@ Each decision: the problem, the options, the choice, why, and what we gave up.
 - **Why:** waiting 1 s as told failed 8 times in a row; resuming means a stopped run loses nothing.
 - **Gave up:** the full lookup took far longer than the 5 minutes the rate limit alone would need.
 
+## 18. Holidays: national only, unknown is NULL
+- **Problem:** Nager.Date lists regional holidays next to national ones, and it has no data for India.
+- **Choice:** the weekly table counts only national holidays (`global = true`), as distinct dates;
+  India gets `NULL` and `holidays_known = false`. Regional holidays stay in staging.
+- **Why:** a holiday in one German state does not close shops in the rest of the country; and a
+  0 for India would claim "no holidays", which nobody knows.
+- **Gave up:** regional effects; and a column a model must handle as missing for one country.
+
+## 19. A breaking change is a new model version
+- **Problem:** `fct_invoice` named its revenue `total_usd` and `total_eur`; the metric dictionary
+  and the weekly table say `revenue_usd` and `revenue_eur`.
+- **Choice:** contract 2.0.0 as dbt model version 2, which keeps the table name `fct_invoice`;
+  version 1 stays as a view with the old names until 2027-03-31.
+- **Why:** one name per metric everywhere; consumers outside dbt get a transition period instead
+  of a broken query.
+- **Gave up:** a second object to maintain until the deprecation date, and readers of the plain
+  table name got the new names at once (the one SQL file in this repository was moved with it).
+
+## 20. Three severity levels, one results table
+- **Problem:** not every failed check should stop the pipeline, but every one should be seen.
+- **Choice:** block (dbt error), quarantine (bad rows to a `qrt_` table, counted by a warn check)
+  and warn (dbt warn). Every result is appended to `analytics_audit.check_results` by an
+  on-run-end hook.
+- **Why:** a missing rate must stop the run; one broken Spotify row must not stop 113,999 good
+  ones; a missing composer is only worth knowing. The table makes quality over time a query.
+- **Gave up:** the results live in the DuckDB file, so a fresh database starts without history.
+
+## 21. Model-ready tables are complete grids, and features look only backwards
+- **Problem:** the weekly sales have gaps (most weeks have no sale for a genre and country), and a
+  feature computed over all history leaks the future into training data.
+- **Choice:** generate every week x genre x country and fill zeros; build features as windows
+  over earlier rows only, and test them against a recomputation with a date filter.
+- **Why:** a model reads a missing row as "no data", not "no sales"; and a leaked feature makes a
+  model look better in testing than it can be in use.
+- **Gave up:** a bigger table (37,584 rows, mostly zeros) and euros rounded per cell, 6 cents
+  from the per-invoice total.
+
+## 22. Gold's long-term home is the lakehouse
+- **Problem:** two lakes (DuckDB and Databricks), and P4 adds a warehouse (Snowflake).
+- **Choice:** consolidate on the Databricks lakehouse, one source at a time, side by side, with
+  the raw files moved first (`docs/consolidation.md`).
+- **Why:** Gold is read in SQL and in Python (features, a model); Delta serves both without a copy
+  and keeps history and a change feed.
+- **Gave up:** a warehouse's simpler SQL-only operation and its cost controls. (P4 was planned on
+  Snowflake; it now runs on Databricks, decision 23.)
+
+## 23. P4 runs on Databricks Free Edition, not on a Snowflake trial
+- **Problem:** the plan's P4 needs a Snowflake trial; the earlier one has run out.
+- **Choice:** the same steps on the Databricks Free Edition workspace: a volume and `COPY INTO`
+  instead of a stage, a service principal with OAuth instead of a role and a key pair, schemas in
+  the existing `workspace` catalog (Free Edition creates catalogs only in the UI), and dbt models
+  made portable with small macros (`dbt/macros/portable.sql`).
+- **Why:** it costs nothing, does not expire, and Gold's long-term home is the lakehouse anyway
+  (decision 22). The checkpoints and numbers stay the same.
+- **Gave up:** practice with warehouse sizing, auto-suspend, resource monitors, Snowflake roles
+  and key pairs (`docs/databricks.md`, last section); and the four sources that stay on DuckDB.

@@ -7,8 +7,7 @@ select
     count(*)                          as track_rows
 from (
     select trim(unnest(string_split(artists, ';'))) as artist_name
-    from {{ source('raw', 'spotify_tracks') }}
-    where artists is not null
+    from {{ ref('stg_spotify_tracks') }}
 )
 where artist_name <> ''
 group by artist_name

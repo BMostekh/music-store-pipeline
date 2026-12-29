@@ -59,3 +59,31 @@ models:
       - name: usd_per_eur
         description: US dollars per 1 euro.
         data_tests: [not_null]
+
+  - name: stg_public_holidays
+    description: One row per country, date and holiday name (Nager.Date). Repeats from regional listings and from observed dates removed.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [country_code, holiday_date, holiday_name]
+    columns:
+      - name: country_code
+        description: ISO 3166-1 alpha-2, as in seed country_codes.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('country_codes'), field: iso2}}
+      - name: holiday_date
+        description: The day the holiday is observed.
+        data_tests: [not_null]
+      - name: is_national
+        description: True if the holiday holds in the whole country. Only these count in gold_weekly_genre_country.
+
+  - name: stg_spotify_tracks
+    description: Spotify tracks that pass the row rules (macro spotify_row_problem), typed. Learning use only.
+    columns:
+      - name: source_row
+        description: column00 of the dataset, its row number.
+        data_tests: [unique, not_null]
+
+  - name: qrt_spotify_tracks
+    description: Quarantine. Spotify rows that break a row rule, unchanged, with the rule in column problem.

@@ -1,5 +1,6 @@
 # Connection settings. Committed on purpose: for DuckDB this is only a file path.
-# Never put a secret here; in week 3 the Snowflake target reads them from environment variables.
+# Never put a secret here: the databricks target (P4) reads everything from environment variables,
+# set in .env (gitignored) and loaded with `set -a; source ../.env; set +a`.
 music_store:
   target: dev
   outputs:
@@ -7,4 +8,17 @@ music_store:
       type: duckdb
       path: "{{ env_var('MUSIC_DB_PATH', '../data/music.duckdb') }}"
       schema: analytics
+      threads: 4
+    databricks:
+      type: databricks
+      host: "{{ env_var('DATABRICKS_HOST', '') | replace('https://', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '') }}"
+      # Free Edition creates catalogs only in the UI, so P4 uses the existing catalog `workspace`:
+      # dbt builds into music_staging, music_marts, ... (docs/databricks.md).
+      catalog: "{{ env_var('MUSIC_ANALYTICS_CATALOG', 'workspace') }}"
+      schema: "{{ env_var('MUSIC_ANALYTICS_SCHEMA', 'music') }}"
+      # The transformer service principal logs in with OAuth (machine to machine).
+      auth_type: oauth
+      client_id: "{{ env_var('MUSIC_TRANSFORMER_CLIENT_ID', '') }}"
+      client_secret: "{{ env_var('MUSIC_TRANSFORMER_CLIENT_SECRET', '') }}"
       threads: 4

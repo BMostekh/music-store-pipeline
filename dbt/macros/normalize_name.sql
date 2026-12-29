@@ -5,15 +5,11 @@
   3. "&" becomes "and"
   4. any other punctuation becomes a space (AC/DC -> ac dc), then spaces are collapsed
   5. a leading "the " is dropped (The Doors -> doors)
+  Written with the macros in portable.sql, so it gives the same result on DuckDB and Databricks.
 #}
 {% macro normalize_name(column) %}
-regexp_replace(
-    trim(regexp_replace(
-        regexp_replace(
-            replace(
-                regexp_replace(lower(strip_accents({{ column }})), '\s+(feat\.?|ft\.|featuring)\s.*$', ''),
-                '&', ' and '),
-            '[^a-z0-9 ]', ' ', 'g'),
-        '\s+', ' ', 'g')),
-    '^the ', '')
+{%- set step1 = regex_replace_once(strip_accents("lower(" ~ column ~ ")"), '\\s+(feat\\.?|ft\\.|featuring)\\s.*$', '') -%}
+{%- set step2 = "replace(" ~ step1 ~ ", '&', ' and ')" -%}
+{%- set step3 = regex_replace_all(regex_replace_all(step2, '[^a-z0-9 ]', ' '), '\\s+', ' ') -%}
+{{ regex_replace_once("trim(" ~ step3 ~ ")", '^the ', '') }}
 {% endmacro %}
